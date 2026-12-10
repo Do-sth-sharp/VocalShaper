@@ -784,7 +784,7 @@ namespace utils {
 	}
 
 	juce::String getAudioPlatformVersionString() {
-		return createVersionString(getAudioPlatformVersion());
+		return juce::String{ PROJECT_VERSION_STRING };
 	}
 
 	juce::String getAudioPlatformCompileTime() {

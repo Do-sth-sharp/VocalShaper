@@ -1,5 +1,5 @@
 ﻿cmake_minimum_required (VERSION 3.18)
-project (VocalShaper VERSION 0.1.0 LANGUAGES CXX C)
+project (VocalShaper VERSION 0.0.0 LANGUAGES CXX C)
 
 if (NOT DEFINED CMAKE_BUILD_TYPE)
 	set (CMAKE_BUILD_TYPE "Release"  CACHE STRING "Choose the type of build." FORCE)
@@ -30,6 +30,49 @@ elseif (APPLE)
 	set (COPY_COMMAND "cp")
 endif ()
 
+# Get Git Tag for Versioning
+execute_process(
+    COMMAND git describe --tags --abbrev=0
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    OUTPUT_VARIABLE GIT_TAG
+    ERROR_QUIET
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+# Parse the Git tag to extract version numbers and pre-release suffix
+if(NOT GIT_TAG)
+    set(PROJECT_VERSION_MAJOR 0)
+    set(PROJECT_VERSION_MINOR 0)
+    set(PROJECT_VERSION_PATCH 0)
+    set(PRE_RELEASE_SUFFIX "")
+else()
+    # Use regex to match the version pattern vX.Y.Z(-suffix)
+    string(REGEX MATCH "v([0-9]+)\\.([0-9]+)\\.([0-9]+)(-.*)?" GIT_VERSION ${GIT_TAG})
+    
+    if(GIT_VERSION)
+        set(PROJECT_VERSION_MAJOR ${CMAKE_MATCH_1})  # Get the major version number
+        set(PROJECT_VERSION_MINOR ${CMAKE_MATCH_2})  # Get the minor version number
+        set(PROJECT_VERSION_PATCH ${CMAKE_MATCH_3})  # Get the patch version number
+
+        # Get the pre-release suffix (if it exists)
+        if(CMAKE_MATCH_4)
+            set(PROJECT_VERSION_PRE_RELEASE_SUFFIX ${CMAKE_MATCH_4})  # Get the pre-release suffix (e.g., -xxx)
+        else()
+            set(PROJECT_VERSION_PRE_RELEASE_SUFFIX "")  # If no suffix exists, set it to an empty string
+        endif()
+    else()
+        set(PROJECT_VERSION_MAJOR 0)
+        set(PROJECT_VERSION_MINOR 0)
+        set(PROJECT_VERSION_PATCH 0)
+        set(PROJECT_VERSION_PRE_RELEASE_SUFFIX "")
+    endif()
+endif()
+
+# Set the project version, including the suffix (if any)
+set(PROJECT_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}${PROJECT_VERSION_PRE_RELEASE_SUFFIX}")
+message(STATUS "Project version: ${PROJECT_VERSION}")
+
+# Check for patchelf on Linux
 if (UNIX AND NOT APPLE)
 	find_program (PATCHELF patchelf REQUIRED)
 
@@ -233,6 +276,8 @@ target_compile_definitions (PluginSearcher PRIVATE
 	"PROJECT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}"
 	"PROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}"
 	"PROJECT_VERSION_PATCH=${PROJECT_VERSION_PATCH}"
+	"PROJECT_VERSION_PRE_RELEASE_SUFFIX=\"${PROJECT_VERSION_PRE_RELEASE_SUFFIX}\""
+	"PROJECT_VERSION_STRING=\"${PROJECT_VERSION}\""
 )
 if (NOT MSVC)
 	target_compile_options (PluginSearcher PRIVATE -pthread)
@@ -264,6 +309,8 @@ target_compile_definitions (FileRegistrar PRIVATE
 	"PROJECT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}"
 	"PROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}"
 	"PROJECT_VERSION_PATCH=${PROJECT_VERSION_PATCH}"
+	"PROJECT_VERSION_PRE_RELEASE_SUFFIX=\"${PROJECT_VERSION_PRE_RELEASE_SUFFIX}\""
+	"PROJECT_VERSION_STRING=\"${PROJECT_VERSION}\""
 )
 if (NOT MSVC)
 	target_compile_options (FileRegistrar PRIVATE -pthread)
@@ -295,6 +342,8 @@ target_compile_definitions (VocalShaper PRIVATE
 	"PROJECT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}"
 	"PROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}"
 	"PROJECT_VERSION_PATCH=${PROJECT_VERSION_PATCH}"
+	"PROJECT_VERSION_PRE_RELEASE_SUFFIX=\"${PROJECT_VERSION_PRE_RELEASE_SUFFIX}\""
+	"PROJECT_VERSION_STRING=\"${PROJECT_VERSION}\""
 )
 target_link_libraries (VocalShaper PRIVATE
 	flowui::flowui

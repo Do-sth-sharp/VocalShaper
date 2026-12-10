@@ -45,6 +45,18 @@
 #define VS_PATCH_VERSION				PROJECT_VERSION_PATCH
 
 /**
+ * @def VS_PRE_RELEASE_SUFFIX
+ * @brief Pre-release suffix for the current application version
+ */
+#define VS_PRE_RELEASE_SUFFIX			PROJECT_VERSION_PRE_RELEASE_SUFFIX
+
+/**
+ * @def VS_VERSION_STRING
+ * @brief String representation of the current application version
+ */
+#define VS_VERSION_STRING				PROJECT_VERSION_STRING
+
+/**
  * @def VS_MINIMUM_SUPPORTED_MAJOR_VERSION
  * @brief Major component of the minimum project version this application can read
  */

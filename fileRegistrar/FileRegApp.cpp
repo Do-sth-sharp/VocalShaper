@@ -9,7 +9,7 @@ class FileRegApp final : public juce::JUCEApplication {
 public:
 	const juce::String getApplicationName() override { return "VocalShaper.FileRegistrar"; };
 	const juce::String getApplicationVersion() override {
-		return juce::String{ PROJECT_VERSION_MAJOR } + "." + juce::String{ PROJECT_VERSION_MINOR } + "." + juce::String{ PROJECT_VERSION_PATCH };
+		return juce::String{ PROJECT_VERSION_STRING };
 	};
 	bool moreThanOneInstanceAllowed() override { return false; };
 
