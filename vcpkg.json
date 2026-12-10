@@ -7,7 +7,11 @@
 		"vsp4",
 		"flowui",
 		"juce-host-dev-kit",
-		"synth-engine-demo"
+		"synth-engine-demo",
+		{
+			"name": "cpu-features",
+			"platform": "arm64"
+		}
 	],
 	"builtin-baseline": "797ae22b76f0e78c3aeb03d625722a0cbfe9f52e"
 }
