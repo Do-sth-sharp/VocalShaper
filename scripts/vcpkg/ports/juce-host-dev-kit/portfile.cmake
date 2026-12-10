@@ -1,7 +1,7 @@
 ﻿find_program (GIT git)
 
 set (GIT_URL "https://github.com/Do-sth-sharp/juce-host-dev-kit.git")
-set (GIT_REV "3c3c0a47675209df95fe3fab9e0adf9463c4a6b9")
+set (GIT_REV "724b4d351b4194fcec0b4e3937591e6e7fcd142f")
 
 set (SOURCE_PATH ${CURRENT_BUILDTREES_DIR}/src)
 
