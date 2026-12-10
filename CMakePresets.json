@@ -1,443 +1,546 @@
 ﻿{
-  "version": 5,
-  "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 25,
-    "patch": 0
-  },
-  "configurePresets": [
-    {
-      "name": "ninja-default",
-      "hidden": true,
-      "generator": "Ninja",
-      "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-      },
-      "binaryDir": "${sourceDir}/build/${presetName}",
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "enableClangTidyCodeAnalysis": true
+    "version": 5,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "ninja-default",
+            "hidden": true,
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            },
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "enableClangTidyCodeAnalysis": true
+                }
+            }
+        },
+        {
+            "name": "windows-default",
+            "hidden": true,
+            "inherits": "ninja-default",
+            "cacheVariables": {
+                "CMAKE_SYSTEM_NAME": "Windows"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "hostOS": [
+                        "Windows"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "linux-default",
+            "hidden": true,
+            "inherits": "ninja-default",
+            "cacheVariables": {
+                "CMAKE_SYSTEM_NAME": "Linux"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "hostOS": [
+                        "Windows",
+                        "Linux"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "osx-default",
+            "hidden": true,
+            "inherits": "ninja-default",
+            "cacheVariables": {
+                "CMAKE_SYSTEM_NAME": "Darwin",
+                "CMAKE_OSX_SYSROOT": "macosx",
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "10.15"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "hostOS": [
+                        "macOS"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "windows-msvc-default",
+            "hidden": true,
+            "inherits": "windows-default",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "cl",
+                "CMAKE_CXX_COMPILER": "cl",
+                "CMAKE_RC_COMPILER": "rc"
+            }
+        },
+        {
+            "name": "windows-llvm-default",
+            "hidden": true,
+            "inherits": "windows-default",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_RC_COMPILER": "llvm-rc"
+            }
+        },
+        {
+            "name": "linux-gcc-default",
+            "hidden": true,
+            "inherits": "linux-default",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
+        },
+        {
+            "name": "linux-llvm-default",
+            "hidden": true,
+            "inherits": "linux-default",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "osx-llvm-default",
+            "hidden": true,
+            "inherits": "osx-default",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "windows-x64-msvc-default",
+            "hidden": true,
+            "inherits": "windows-msvc-default",
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "AMD64",
+                "VCPKG_TARGET_TRIPLET": "x64-windows"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "windows-msvc-x64"
+                }
+            }
+        },
+        {
+            "name": "windows-arm64-msvc-default",
+            "hidden": true,
+            "inherits": "windows-msvc-default",
+            "architecture": {
+                "value": "arm64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "ARM64",
+                "VCPKG_TARGET_TRIPLET": "arm64-windows"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "windows-msvc-arm64"
+                }
+            }
+        },
+        {
+            "name": "windows-x64-llvm-default",
+            "hidden": true,
+            "inherits": "windows-llvm-default",
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "x86_64",
+                "VCPKG_TARGET_TRIPLET": "x64-windows-llvm",
+                "CMAKE_C_COMPILER_TARGET": "x86_64-pc-windows-msvc",
+                "CMAKE_CXX_COMPILER_TARGET": "x86_64-pc-windows-msvc"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "windows-clang-x64"
+                }
+            }
+        },
+        {
+            "name": "windows-arm64-llvm-default",
+            "hidden": true,
+            "inherits": "windows-llvm-default",
+            "architecture": {
+                "value": "arm64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "aarch64",
+                "VCPKG_TARGET_TRIPLET": "arm64-windows-llvm",
+                "CMAKE_C_COMPILER_TARGET": "arm64-pc-windows-msvc",
+                "CMAKE_CXX_COMPILER_TARGET": "arm64-pc-windows-msvc",
+                "CMAKE_C_FLAGS": "-march=armv8-a+simd",
+                "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "windows-clang-arm64"
+                }
+            }
+        },
+        {
+            "name": "linux-x64-gcc-default",
+            "hidden": true,
+            "inherits": "linux-gcc-default",
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "x86_64",
+                "VCPKG_TARGET_TRIPLET": "x64-linux",
+                "CMAKE_C_FLAGS": "-march=x86-64",
+                "CMAKE_CXX_FLAGS": "-march=x86-64"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "linux-gcc-x64"
+                }
+            }
+        },
+        {
+            "name": "linux-arm64-gcc-default",
+            "hidden": true,
+            "inherits": "linux-gcc-default",
+            "architecture": {
+                "value": "arm64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "aarch64",
+                "VCPKG_TARGET_TRIPLET": "arm64-linux",
+                "CMAKE_C_FLAGS": "-march=armv8-a+simd",
+                "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "linux-gcc-arm64"
+                }
+            }
+        },
+        {
+            "name": "linux-x64-llvm-default",
+            "hidden": true,
+            "inherits": "linux-llvm-default",
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "x86_64",
+                "VCPKG_TARGET_TRIPLET": "x64-linux-llvm",
+                "CMAKE_C_COMPILER_TARGET": "x86_64-unknown-linux-gnu",
+                "CMAKE_CXX_COMPILER_TARGET": "x86_64-unknown-linux-gnu",
+                "CMAKE_C_FLAGS": "-march=x86-64",
+                "CMAKE_CXX_FLAGS": "-march=x86-64"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "linux-clang-x64"
+                }
+            }
+        },
+        {
+            "name": "linux-arm64-llvm-default",
+            "hidden": true,
+            "inherits": "linux-llvm-default",
+            "architecture": {
+                "value": "arm64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "aarch64",
+                "VCPKG_TARGET_TRIPLET": "arm64-linux-llvm",
+                "CMAKE_C_COMPILER_TARGET": "aarch64-unknown-linux-gnu",
+                "CMAKE_CXX_COMPILER_TARGET": "aarch64-unknown-linux-gnu",
+                "CMAKE_C_FLAGS": "-march=armv8-a+simd",
+                "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "linux-clang-arm64"
+                }
+            }
+        },
+        {
+            "name": "osx-x64-llvm-default",
+            "hidden": true,
+            "inherits": "osx-llvm-default",
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "x86_64",
+                "CMAKE_OSX_ARCHITECTURES": "x86_64",
+                "VCPKG_TARGET_TRIPLET": "x64-osx",
+                "CMAKE_C_FLAGS": "-march=x86-64",
+                "CMAKE_CXX_FLAGS": "-march=x86-64"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "macos-clang-x64"
+                }
+            }
+        },
+        {
+            "name": "osx-arm64-llvm-default",
+            "hidden": true,
+            "inherits": "osx-llvm-default",
+            "architecture": {
+                "value": "arm64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_PROCESSOR": "arm64",
+                "CMAKE_OSX_ARCHITECTURES": "arm64",
+                "VCPKG_TARGET_TRIPLET": "arm64-osx",
+                "CMAKE_C_FLAGS": "-march=armv8-a+simd",
+                "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
+            },
+            "vendor": {
+                "microsoft.com/VisualStudioSettings/CMake/1.0": {
+                    "intelliSenseMode": "macos-clang-arm64"
+                }
+            }
+        },
+        {
+            "name": "windows-x64-msvc-debug",
+            "inherits": "windows-x64-msvc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "windows-x64-msvc-release",
+            "inherits": "windows-x64-msvc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "windows-arm64-msvc-debug",
+            "inherits": "windows-arm64-msvc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "windows-arm64-msvc-release",
+            "inherits": "windows-arm64-msvc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "windows-x64-llvm-debug",
+            "inherits": "windows-x64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "windows-x64-llvm-release",
+            "inherits": "windows-x64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "windows-arm64-llvm-debug",
+            "inherits": "windows-arm64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "windows-arm64-llvm-release",
+            "inherits": "windows-arm64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "linux-x64-gcc-debug",
+            "inherits": "linux-x64-gcc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "linux-x64-gcc-release",
+            "inherits": "linux-x64-gcc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "linux-arm64-gcc-debug",
+            "inherits": "linux-arm64-gcc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "linux-arm64-gcc-release",
+            "inherits": "linux-arm64-gcc-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "linux-x64-llvm-debug",
+            "inherits": "linux-x64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "linux-x64-llvm-release",
+            "inherits": "linux-x64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "linux-arm64-llvm-debug",
+            "inherits": "linux-arm64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "linux-arm64-llvm-release",
+            "inherits": "linux-arm64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "osx-x64-llvm-debug",
+            "inherits": "osx-x64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "osx-x64-llvm-release",
+            "inherits": "osx-x64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "osx-arm64-llvm-debug",
+            "inherits": "osx-arm64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "osx-arm64-llvm-release",
+            "inherits": "osx-arm64-llvm-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
         }
-      }
-    },
-    {
-      "name": "windows-default",
-      "hidden": true,
-      "inherits": "ninja-default",
-      "cacheVariables": {
-        "CMAKE_SYSTEM_NAME": "Windows"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "hostOS": [ "Windows" ]
+    ],
+    "buildPresets": [
+        {
+            "name": "windows-x64-msvc-debug",
+            "configurePreset": "windows-x64-msvc-debug"
+        },
+        {
+            "name": "windows-x64-msvc-release",
+            "configurePreset": "windows-x64-msvc-release"
+        },
+        {
+            "name": "windows-arm64-msvc-debug",
+            "configurePreset": "windows-arm64-msvc-debug"
+        },
+        {
+            "name": "windows-arm64-msvc-release",
+            "configurePreset": "windows-arm64-msvc-release"
+        },
+        {
+            "name": "windows-x64-llvm-debug",
+            "configurePreset": "windows-x64-llvm-debug"
+        },
+        {
+            "name": "windows-x64-llvm-release",
+            "configurePreset": "windows-x64-llvm-release"
+        },
+        {
+            "name": "windows-arm64-llvm-debug",
+            "configurePreset": "windows-arm64-llvm-debug"
+        },
+        {
+            "name": "windows-arm64-llvm-release",
+            "configurePreset": "windows-arm64-llvm-release"
+        },
+        {
+            "name": "linux-x64-gcc-debug",
+            "configurePreset": "linux-x64-gcc-debug"
+        },
+        {
+            "name": "linux-x64-gcc-release",
+            "configurePreset": "linux-x64-gcc-release"
+        },
+        {
+            "name": "linux-arm64-gcc-debug",
+            "configurePreset": "linux-arm64-gcc-debug"
+        },
+        {
+            "name": "linux-arm64-gcc-release",
+            "configurePreset": "linux-arm64-gcc-release"
+        },
+        {
+            "name": "linux-x64-llvm-debug",
+            "configurePreset": "linux-x64-llvm-debug"
+        },
+        {
+            "name": "linux-x64-llvm-release",
+            "configurePreset": "linux-x64-llvm-release"
+        },
+        {
+            "name": "linux-arm64-llvm-debug",
+            "configurePreset": "linux-arm64-llvm-debug"
+        },
+        {
+            "name": "linux-arm64-llvm-release",
+            "configurePreset": "linux-arm64-llvm-release"
+        },
+        {
+            "name": "osx-x64-llvm-debug",
+            "configurePreset": "osx-x64-llvm-debug"
+        },
+        {
+            "name": "osx-x64-llvm-release",
+            "configurePreset": "osx-x64-llvm-release"
+        },
+        {
+            "name": "osx-arm64-llvm-debug",
+            "configurePreset": "osx-arm64-llvm-debug"
+        },
+        {
+            "name": "osx-arm64-llvm-release",
+            "configurePreset": "osx-arm64-llvm-release"
         }
-      }
-    },
-    {
-      "name": "linux-default",
-      "hidden": true,
-      "inherits": "ninja-default",
-      "cacheVariables": {
-        "CMAKE_SYSTEM_NAME": "Linux"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "hostOS": [ "Windows", "Linux" ]
-        }
-      }
-    },
-    {
-      "name": "osx-default",
-      "hidden": true,
-      "inherits": "ninja-default",
-      "cacheVariables": {
-        "CMAKE_SYSTEM_NAME": "Darwin",
-        "CMAKE_OSX_SYSROOT": "macosx",
-        "CMAKE_OSX_DEPLOYMENT_TARGET": "10.15"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "hostOS": [ "macOS" ]
-        }
-      }
-    },
-    {
-      "name": "windows-msvc-default",
-      "hidden": true,
-      "inherits": "windows-default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "cl",
-        "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_RC_COMPILER": "rc"
-      }
-    },
-    {
-      "name": "windows-llvm-default",
-      "hidden": true,
-      "inherits": "windows-default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_RC_COMPILER": "llvm-rc"
-      }
-    },
-    {
-      "name": "linux-gcc-default",
-      "hidden": true,
-      "inherits": "linux-default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_CXX_COMPILER": "g++"
-      }
-    },
-    {
-      "name": "linux-llvm-default",
-      "hidden": true,
-      "inherits": "linux-default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++"
-      }
-    },
-    {
-      "name": "osx-llvm-default",
-      "hidden": true,
-      "inherits": "osx-default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++"
-      }
-    },
-    {
-      "name": "windows-x64-msvc-default",
-      "hidden": true,
-      "inherits": "windows-msvc-default",
-      "architecture": { "value": "x64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "AMD64",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "windows-msvc-x64"
-        }
-      }
-    },
-    {
-      "name": "windows-arm64-msvc-default",
-      "hidden": true,
-      "inherits": "windows-msvc-default",
-      "architecture": { "value": "arm64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "ARM64",
-        "VCPKG_TARGET_TRIPLET": "arm64-windows"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "windows-msvc-arm64"
-        }
-      }
-    },
-    {
-      "name": "windows-x64-llvm-default",
-      "hidden": true,
-      "inherits": "windows-llvm-default",
-      "architecture": { "value": "x64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-windows-llvm",
-        "CMAKE_C_FLAGS": "-march=x86-64",
-        "CMAKE_CXX_FLAGS": "-march=x86-64"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "windows-clang-x64"
-        }
-      }
-    },
-    {
-      "name": "windows-arm64-llvm-default",
-      "hidden": true,
-      "inherits": "windows-llvm-default",
-      "architecture": { "value": "arm64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
-        "VCPKG_TARGET_TRIPLET": "arm64-windows-llvm",
-        "CMAKE_C_FLAGS": "-march=x86-64",
-        "CMAKE_CXX_FLAGS": "-march=x86-64"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "windows-clang-arm64"
-        }
-      }
-    },
-    {
-      "name": "linux-x64-gcc-default",
-      "hidden": true,
-      "inherits": "linux-gcc-default",
-      "architecture": { "value": "x64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-linux",
-        "CMAKE_C_FLAGS": "-march=x86-64",
-        "CMAKE_CXX_FLAGS": "-march=x86-64"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "linux-gcc-x64"
-        }
-      }
-    },
-    {
-      "name": "linux-arm64-gcc-default",
-      "hidden": true,
-      "inherits": "linux-gcc-default",
-      "architecture": { "value": "arm64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
-        "VCPKG_TARGET_TRIPLET": "arm64-linux",
-        "CMAKE_C_FLAGS": "-march=armv8-a+simd",
-        "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "linux-gcc-arm64"
-        }
-      }
-    },
-    {
-      "name": "linux-x64-llvm-default",
-      "hidden": true,
-      "inherits": "linux-llvm-default",
-      "architecture": { "value": "x64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-linux-llvm",
-        "CMAKE_C_FLAGS": "-march=x86-64",
-        "CMAKE_CXX_FLAGS": "-march=x86-64"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "linux-clang-x64"
-        }
-      }
-    },
-    {
-      "name": "linux-arm64-llvm-default",
-      "hidden": true,
-      "inherits": "linux-llvm-default",
-      "architecture": { "value": "arm64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "aarch64",
-        "VCPKG_TARGET_TRIPLET": "arm64-linux-llvm",
-        "CMAKE_C_FLAGS": "-march=armv8-a+simd",
-        "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "linux-clang-arm64"
-        }
-      }
-    },
-    {
-      "name": "osx-x64-llvm-default",
-      "hidden": true,
-      "inherits": "osx-llvm-default",
-      "architecture": { "value": "x64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "x86_64",
-        "CMAKE_OSX_ARCHITECTURES": "x86_64",
-        "VCPKG_TARGET_TRIPLET": "x64-osx",
-        "CMAKE_C_FLAGS": "-march=x86-64",
-        "CMAKE_CXX_FLAGS": "-march=x86-64"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "macos-clang-x64"
-        }
-      }
-    },
-    {
-      "name": "osx-arm64-llvm-default",
-      "hidden": true,
-      "inherits": "osx-llvm-default",
-      "architecture": { "value": "arm64", "strategy": "external" },
-      "cacheVariables": {
-        "CMAKE_SYSTEM_PROCESSOR": "arm64",
-        "CMAKE_OSX_ARCHITECTURES": "arm64",
-        "VCPKG_TARGET_TRIPLET": "arm64-osx",
-        "CMAKE_C_FLAGS": "-march=armv8-a+simd",
-        "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
-      },
-      "vendor": {
-        "microsoft.com/VisualStudioSettings/CMake/1.0": {
-          "intelliSenseMode": "macos-clang-arm64"
-        }
-      }
-    },
-    {
-      "name": "windows-x64-msvc-debug",
-      "inherits": "windows-x64-msvc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "windows-x64-msvc-release",
-      "inherits": "windows-x64-msvc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "windows-arm64-msvc-debug",
-      "inherits": "windows-arm64-msvc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "windows-arm64-msvc-release",
-      "inherits": "windows-arm64-msvc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "windows-x64-llvm-debug",
-      "inherits": "windows-x64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "windows-x64-llvm-release",
-      "inherits": "windows-x64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "windows-arm64-llvm-debug",
-      "inherits": "windows-arm64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "windows-arm64-llvm-release",
-      "inherits": "windows-arm64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "linux-x64-gcc-debug",
-      "inherits": "linux-x64-gcc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "linux-x64-gcc-release",
-      "inherits": "linux-x64-gcc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "linux-arm64-gcc-debug",
-      "inherits": "linux-arm64-gcc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "linux-arm64-gcc-release",
-      "inherits": "linux-arm64-gcc-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "linux-x64-llvm-debug",
-      "inherits": "linux-x64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "linux-x64-llvm-release",
-      "inherits": "linux-x64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "linux-arm64-llvm-debug",
-      "inherits": "linux-arm64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "linux-arm64-llvm-release",
-      "inherits": "linux-arm64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "osx-x64-llvm-debug",
-      "inherits": "osx-x64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "osx-x64-llvm-release",
-      "inherits": "osx-x64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
-      "name": "osx-arm64-llvm-debug",
-      "inherits": "osx-arm64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "osx-arm64-llvm-release",
-      "inherits": "osx-arm64-llvm-default",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    }
-  ],
-  "buildPresets": [
-    { "name": "windows-x64-msvc-debug", "configurePreset": "windows-x64-msvc-debug" },
-    { "name": "windows-x64-msvc-release", "configurePreset": "windows-x64-msvc-release" },
-    { "name": "windows-arm64-msvc-debug", "configurePreset": "windows-arm64-msvc-debug" },
-    { "name": "windows-arm64-msvc-release", "configurePreset": "windows-arm64-msvc-release" },
-    { "name": "windows-x64-llvm-debug", "configurePreset": "windows-x64-llvm-debug" },
-    { "name": "windows-x64-llvm-release", "configurePreset": "windows-x64-llvm-release" },
-    { "name": "windows-arm64-llvm-debug", "configurePreset": "windows-arm64-llvm-debug" },
-    { "name": "windows-arm64-llvm-release", "configurePreset": "windows-arm64-llvm-release" },
-    { "name": "linux-x64-gcc-debug", "configurePreset": "linux-x64-gcc-debug" },
-    { "name": "linux-x64-gcc-release", "configurePreset": "linux-x64-gcc-release" },
-    { "name": "linux-arm64-gcc-debug", "configurePreset": "linux-arm64-gcc-debug" },
-    { "name": "linux-arm64-gcc-release", "configurePreset": "linux-arm64-gcc-release" },
-    { "name": "linux-x64-llvm-debug", "configurePreset": "linux-x64-llvm-debug" },
-    { "name": "linux-x64-llvm-release", "configurePreset": "linux-x64-llvm-release" },
-    { "name": "linux-arm64-llvm-debug", "configurePreset": "linux-arm64-llvm-debug" },
-    { "name": "linux-arm64-llvm-release", "configurePreset": "linux-arm64-llvm-release" },
-    { "name": "osx-x64-llvm-debug", "configurePreset": "osx-x64-llvm-debug" },
-    { "name": "osx-x64-llvm-release", "configurePreset": "osx-x64-llvm-release" },
-    { "name": "osx-arm64-llvm-debug", "configurePreset": "osx-arm64-llvm-debug" },
-    { "name": "osx-arm64-llvm-release", "configurePreset": "osx-arm64-llvm-release" }
-  ]
+    ]
 }
