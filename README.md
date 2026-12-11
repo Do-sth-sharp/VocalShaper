@@ -53,28 +53,11 @@ A JUCE-based Open Source DAW. This DAW is lightweight and can meet most daily us
 - Mackie Control (TODO)
 
 ## Get Source Code
-### Windows (MSVC)
 ```
 git clone https://github.com/Do-sth-sharp/VocalShaper.git
 cd VocalShaper
 git checkout develop
 git submodule update --init --recursive
-cd vcpkg
-.\bootstrap-vcpkg.bat
-vcpkg install --x-manifest-root=../scripts/vcpkg-manifest --x-install-root=./installed --triplet=x64-windows
-cd ..
-```
-
-### Windows (Clang-LLVM)
-```
-git clone https://github.com/Do-sth-sharp/VocalShaper.git
-cd VocalShaper
-git checkout develop
-git submodule update --init --recursive
-cd vcpkg
-.\bootstrap-vcpkg.bat
-vcpkg install --x-manifest-root=../scripts/vcpkg-manifest --x-install-root=./installed --triplet=x64-windows-llvm
-cd ..
 ```
 
 ### Linux (Clang-LLVM)
@@ -82,56 +65,47 @@ cd ..
 - alsa
 - freetype2
 - libcurl
-- webkit2gtk-4.0
+- webkit2gtk-4.0 / webkit2gtk-4.1
 - gtk+-x11-3.0
 - patchelf
 
-```
-git clone https://github.com/Do-sth-sharp/VocalShaper.git
-cd VocalShaper
-git checkout develop
-git submodule update --init --recursive
-cd vcpkg
-bash bootstrap-vcpkg.sh
-./vcpkg install --x-manifest-root=../scripts/vcpkg-manifest --x-install-root=./installed --triplet=x64-linux-llvm
-cd ..
-```
-
 ## Compile
-### Windows Debug (MSVC)
-```
-"%VCINSTALLDIR%\Auxiliary\Build\vcvarsall.bat" amd64
-cmake --preset "Ninja Debug x64"
-cmake --build build/ninja-debug-x64 --target VocalShaper
+
+The following configure and build presets are defined in `CMakePresets.json`:
+
+| Platform | Architecture | Toolchain | Configuration | Preset |
+|---|---|---|---|---|
+| Windows | x64 | MSVC | Debug | `windows-x64-msvc-debug` |
+| Windows | x64 | MSVC | Release | `windows-x64-msvc-release` |
+| Windows | ARM64 | MSVC | Debug | `windows-arm64-msvc-debug` |
+| Windows | ARM64 | MSVC | Release | `windows-arm64-msvc-release` |
+| Windows | x64 | LLVM | Debug | `windows-x64-llvm-debug` |
+| Windows | x64 | LLVM | Release | `windows-x64-llvm-release` |
+| Windows | ARM64 | LLVM | Debug | `windows-arm64-llvm-debug` |
+| Windows | ARM64 | LLVM | Release | `windows-arm64-llvm-release` |
+| Linux | x64 | GCC | Debug | `linux-x64-gcc-debug` |
+| Linux | x64 | GCC | Release | `linux-x64-gcc-release` |
+| Linux | ARM64 | GCC | Debug | `linux-arm64-gcc-debug` |
+| Linux | ARM64 | GCC | Release | `linux-arm64-gcc-release` |
+| Linux | x64 | LLVM | Debug | `linux-x64-llvm-debug` |
+| Linux | x64 | LLVM | Release | `linux-x64-llvm-release` |
+| Linux | ARM64 | LLVM | Debug | `linux-arm64-llvm-debug` |
+| Linux | ARM64 | LLVM | Release | `linux-arm64-llvm-release` |
+| macOS | x64 | LLVM | Debug | `osx-x64-llvm-debug` |
+| macOS | x64 | LLVM | Release | `osx-x64-llvm-release` |
+| macOS | ARM64 | LLVM | Debug | `osx-arm64-llvm-debug` |
+| macOS | ARM64 | LLVM | Release | `osx-arm64-llvm-release` |
+
+Run the commands below from the repository root, replacing `<preset>` with a preset from the table. The configure and build preset names are identical. For MSVC presets, first open a Visual Studio Developer Command Prompt or initialize the appropriate Visual Studio environment.
+
+```sh
+cmake --preset <preset>
+cmake --build --preset <preset>
 ```
 
-### Windows Release (MSVC)
-```
-"%VCINSTALLDIR%\Auxiliary\Build\vcvarsall.bat" amd64
-cmake --preset "Ninja Release x64"
-cmake --build build/ninja-release-x64 --target VocalShaper
-```
+For example, to build a Windows x64 Debug version with MSVC:
 
-### Windows Debug (Clang-LLVM)
-```
-cmake --preset "Ninja Debug Win64 LLVM"
-cmake --build build/ninja-debug-win64-llvm --target VocalShaper
-```
-
-### Windows Release (Clang-LLVM)
-```
-cmake --preset "Ninja Release Win64 LLVM"
-cmake --build build/ninja-release-win64-llvm --target VocalShaper
-```
-
-### Linux Debug (Clang-LLVM)
-```
-cmake --preset "Ninja Debug Linux LLVM"
-cmake --build build/ninja-debug-linux-llvm --target VocalShaper
-```
-
-### Linux Release (Clang-LLVM)
-```
-cmake --preset "Ninja Release Linux LLVM"
-cmake --build build/ninja-release-linux-llvm --target VocalShaper
+```bat
+cmake --preset windows-x64-msvc-debug
+cmake --build --preset windows-x64-msvc-debug
 ```
