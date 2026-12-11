@@ -112,8 +112,22 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
 	message(STATUS "Using google cpu_features")
 endif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
 
+# Output Directories
 set (OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin")
 set (ENGINES_DIR "${OUTPUT_DIR}/synth-engines")
+
+# RPATH Settings
+if(LINUX)
+	# Use $ORIGIN for Linux (library loading library)
+	set(CMAKE_INSTALL_RPATH "$ORIGIN")
+	set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+	set(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)
+elseif(CMAKE_SYSTEM_NAME MATCHES "Darwin")
+	# Use @executable_path and @loader_path for macOS (library loading library)
+	set(CMAKE_INSTALL_RPATH "@executable_path;@loader_path")# set(CMAKE_INSTALL_RPATH "@executable_path/../Frameworks;@loader_path/../Frameworks")
+	set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+	set(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)
+endif()
 
 # App Configs
 file (GLOB_RECURSE APP_CONFIG_SRC CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/app/*")
