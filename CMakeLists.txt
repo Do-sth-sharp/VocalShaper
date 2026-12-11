@@ -137,18 +137,18 @@ elseif(CMAKE_SYSTEM_NAME MATCHES "Darwin")
 endif()
 
 # App Configs
-include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/copy.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/CopyFiles.cmake")
 copy_files_target (app_config_copy "${CMAKE_CURRENT_SOURCE_DIR}/app" "${OUTPUT_DIR}" "Copying application config files" "*")
 
 # RemixIcon
-include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/copy.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/CopyFiles.cmake")
 copy_files_target (remix_icon_copy "${CMAKE_CURRENT_SOURCE_DIR}/RemixIcon/icons" "${OUTPUT_DIR}/RemixIcon" "Copying RemixIcon files" "*.svg")
 
 # Engines
-include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/engines.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/Engines.cmake")
 
 # lame
-include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/lame.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/Lame.cmake")
 
 # Plugin Searcher Target
 add_subdirectory ("${CMAKE_CURRENT_SOURCE_DIR}/pluginSearcher")
