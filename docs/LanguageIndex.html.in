@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="refresh" content="0; url=en/index.html">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>VocalShaper Documentation</title>
+</head>
+<body>
+	<p>Redirecting to the <a href="en/index.html">English documentation</a>.</p>
+	<p>Choose a language: <a href="en/index.html">English</a> | <a href="zh/index.html">简体中文</a></p>
+</body>
+</html>

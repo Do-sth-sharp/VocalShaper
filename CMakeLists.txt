@@ -160,3 +160,6 @@ add_dependencies (VocalShaper
 	PluginSearcher FileRegistrar
 	app_config_copy remix_icon_copy engines_copy lame_copy
 )
+
+# Documentation
+add_subdirectory ("${CMAKE_CURRENT_SOURCE_DIR}/docs")

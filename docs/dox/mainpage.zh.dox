@@ -1,0 +1,30 @@
+/**
+ * @mainpage VocalShaper
+ *
+ * VocalShaper 是一款基于 JUCE 构建的开源数字音频工作站（DAW），旨在提供轻量且实用的音乐制作体验。
+ * 项目仍在积极开发中，尚未正式发布。
+ *
+ * @section features 主要功能
+ * - 支持 VST、VST3、LV2 和 ARA 音频插件格式。
+ * - 支持 MIDI 输入输出及多种常见音频文件格式。
+ * - 包含音频处理、编曲和图形用户界面等模块。
+ *
+ * 平台和格式的最新支持情况请参阅项目 README 和当前实现。
+ *
+ * @section source_layout 源码目录
+ * - `src/audioCore`：音频引擎及相关处理代码。
+ * - `src/ui`：图形用户界面。
+ * - `extra`：构建辅助程序，包括插件搜索器和文件注册器。
+ * - `docs/dox`：Doxygen 项目文档页面。
+ *
+ * @section build 构建
+ * 项目使用 CMake 和 vcpkg 管理构建配置及依赖。以下示例使用 Windows x64 MSVC Debug 预设：
+ * @code{.bat}
+ * cmake --preset windows-x64-msvc-debug
+ * cmake --build --preset windows-x64-msvc-debug
+ * @endcode
+ * 其他平台、配置和依赖准备方式请参阅仓库根目录的 README.md。
+ *
+ * @section links 项目链接
+ * - [GitHub 仓库](https://github.com/Do-sth-sharp/VocalShaper)
+ */
