@@ -19,6 +19,12 @@ if (WIN32)
 	add_compile_definitions ("_CRT_SECURE_NO_WARNINGS")
 endif (WIN32)
 
+# Enable C++20 __cplusplus macro on MSVC
+if (MSVC)
+	add_compile_options ("/Zc:__cplusplus")
+endif (MSVC)
+
+# Platform-specific command settings
 if (WIN32)
 	set (COMPILE_SYS_DEF "WIN32=1")
 	set (COPY_COMMAND "copy")
