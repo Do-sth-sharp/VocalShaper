@@ -26,6 +26,8 @@ endif (MSVC)
 
 # Enable Edit and Continue on MSVC Debug builds
 if (MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+	string (REPLACE "/Zi" "" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
+	string (REPLACE "/Zi" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
 	set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug>:EditAndContinue>")
 	add_link_options ("/INCREMENTAL")
 endif (MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
