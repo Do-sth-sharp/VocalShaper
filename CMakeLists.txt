@@ -24,6 +24,12 @@ if (MSVC)
 	add_compile_options ("/Zc:__cplusplus")
 endif (MSVC)
 
+# Enable Edit and Continue on MSVC Debug builds
+if (MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+	set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug>:EditAndContinue>")
+	add_link_options ("/INCREMENTAL")
+endif (MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+
 # Platform-specific command settings
 if (WIN32)
 	set (COMPILE_SYS_DEF "WIN32=1")
