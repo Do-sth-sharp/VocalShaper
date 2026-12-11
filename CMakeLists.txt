@@ -150,11 +150,8 @@ include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/Engines.cmake")
 # lame
 include ("${CMAKE_CURRENT_SOURCE_DIR}/scripts/cmake/Lame.cmake")
 
-# Plugin Searcher Target
-add_subdirectory ("${CMAKE_CURRENT_SOURCE_DIR}/pluginSearcher")
-
-# File Registrar Target
-add_subdirectory ("${CMAKE_CURRENT_SOURCE_DIR}/fileRegistrar")
+# Extra Targets
+add_subdirectory ("${CMAKE_CURRENT_SOURCE_DIR}/extra")
 
 # Main Target
 add_subdirectory ("${CMAKE_CURRENT_SOURCE_DIR}/src")

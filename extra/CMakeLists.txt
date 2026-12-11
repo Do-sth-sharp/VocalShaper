@@ -1,0 +1,12 @@
+function (add_cmake_subdirectories source_dir binary_dir)
+	file (GLOB CHILD_DIRECTORIES CONFIGURE_DEPENDS LIST_DIRECTORIES true RELATIVE "${source_dir}" "${source_dir}/*")
+	foreach (CHILD_DIRECTORY IN LISTS CHILD_DIRECTORIES)
+		set (CHILD_SOURCE_DIR "${source_dir}/${CHILD_DIRECTORY}")
+		set (CHILD_BINARY_DIR "${binary_dir}/${CHILD_DIRECTORY}")
+		if (IS_DIRECTORY "${CHILD_SOURCE_DIR}" AND EXISTS "${CHILD_SOURCE_DIR}/CMakeLists.txt")
+			add_subdirectory ("${CHILD_SOURCE_DIR}" "${CHILD_BINARY_DIR}")
+		endif ()
+	endforeach ()
+endfunction ()
+
+add_cmake_subdirectories ("${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
