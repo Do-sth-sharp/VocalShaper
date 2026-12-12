@@ -5,14 +5,16 @@
 .DESCRIPTION
     Generates a dedicated NuGet.Config containing:
         - GitHub Packages source
-        - Package source credentials
-        - API key
+        - Default push source
+
+    Configures NuGet authentication through environment variables:
+        - NuGetPackageSourceCredentials_GitHubPackages
+        - NUGET_API_KEY
 
     Configures VCPKG_BINARY_SOURCES to use the generated configuration
     through vcpkg's nugetconfig binary source provider.
 
-    Does not invoke nuget.exe. This avoids depending on the NuGet
-    executable selected by vcpkg.
+    Does not invoke nuget.exe.
 
 .PARAMETER FeedUrl
     The NuGet feed URL.
@@ -21,7 +23,7 @@
     The username for the NuGet source.
 
 .PARAMETER Token
-    The API token used for authentication.
+    The API token used for authentication. Required explicitly.
 
 .PARAMETER ConfigPath
     The generated NuGet.Config path.
@@ -104,23 +106,6 @@ $defaultPushSource.SetAttribute('key', 'DefaultPushSource')
 $defaultPushSource.SetAttribute('value', $FeedUrl)
 [void]$config.AppendChild($defaultPushSource)
 
-# packageSourceCredentials.
-$credentials = $xml.CreateElement('packageSourceCredentials')
-[void]$configuration.AppendChild($credentials)
-
-$githubPackages = $xml.CreateElement('GitHubPackages')
-[void]$credentials.AppendChild($githubPackages)
-
-$usernameElement = $xml.CreateElement('add')
-$usernameElement.SetAttribute('key', 'Username')
-$usernameElement.SetAttribute('value', $Username)
-[void]$githubPackages.AppendChild($usernameElement)
-
-$passwordElement = $xml.CreateElement('add')
-$passwordElement.SetAttribute('key', 'ClearTextPassword')
-$passwordElement.SetAttribute('value', $Token)
-[void]$githubPackages.AppendChild($passwordElement)
-
 # Save NuGet.Config.
 $settings = New-Object System.Xml.XmlWriterSettings
 $settings.Encoding = New-Object System.Text.UTF8Encoding($false)
@@ -134,7 +119,7 @@ try {
     $writer.Dispose()
 }
 
-# Restrict permissions because NuGet.Config contains a clear-text token.
+# Restrict configuration file permissions on Unix.
 if (-not $IsWindows) {
     & chmod 600 $ConfigPath
 
@@ -146,11 +131,24 @@ if (-not $IsWindows) {
     }
 }
 
-# Configure NuGet API key through environment variable.
+# Configure NuGet package source credentials through environment variables.
+$credentialVariable = 'NuGetPackageSourceCredentials_GitHubPackages'
+$sourceCredentials = "Username=$Username;Password=$Token"
+
+[Environment]::SetEnvironmentVariable(
+    $credentialVariable,
+    $sourceCredentials,
+    [EnvironmentVariableTarget]::Process
+)
+
+# Configure NuGet API key.
 $env:NUGET_API_KEY = $Token
 
-# Export API key to subsequent GitHub Actions steps.
+# Export authentication variables to subsequent GitHub Actions steps.
 if ($env:GITHUB_ENV) {
+    "$credentialVariable=$sourceCredentials" |
+        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
     "NUGET_API_KEY=$Token" |
         Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 }
@@ -168,4 +166,6 @@ if ($env:GITHUB_ENV) {
 
 Write-Host 'NuGet configuration generated successfully.'
 Write-Host "NuGet.Config: $ConfigPath"
+Write-Host 'NuGet source credentials configured.'
+Write-Host 'NuGet API key configured.'
 Write-Host 'VCPKG_BINARY_SOURCES configured successfully.'
