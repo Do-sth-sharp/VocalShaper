@@ -114,8 +114,8 @@ env:
   attestation: true
   cmake-version: 'latestrc'
   ninja-version: '1.13.2'
-  clang-version: '23.1.7'
-  gcc-version: '16.2'
+  clang-version: '20.1.8'
+  gcc-version: '15.2'
   sha-length: 7
   username: Do-sth-sharp
   vcpkg-exe: ${{ github.workspace }}/vcpkg/vcpkg
