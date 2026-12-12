@@ -511,7 +511,7 @@ $end
             )
         }
 
-        $env:PATH = "$bin:$env:PATH"
+        $env:PATH = "${bin}:$env:PATH"
     }
 
     # GitHub Actions environment integration.
