@@ -1,0 +1,376 @@
+name: Package and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      enable-windows-x64-msvc:
+        description: 'Enable Windows x64 MSVC build and packaging'
+        type: boolean
+        default: true
+      enable-windows-arm64-msvc:
+        description: 'Enable Windows ARM64 MSVC build and packaging'
+        type: boolean
+        default: true
+      enable-windows-x64-llvm:
+        description: 'Enable Windows x64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-windows-arm64-llvm:
+        description: 'Enable Windows ARM64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-macos-arm64-llvm:
+        description: 'Enable macOS ARM64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-macos-x64-llvm:
+        description: 'Enable macOS x64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-linux-x64-gcc:
+        description: 'Enable Linux x64 GCC build and packaging'
+        type: boolean
+        default: true
+      enable-linux-arm64-gcc:
+        description: 'Enable Linux ARM64 GCC build and packaging'
+        type: boolean
+        default: true
+      enable-linux-x64-llvm:
+        description: 'Enable Linux x64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-linux-arm64-llvm:
+        description: 'Enable Linux ARM64 Clang build and packaging'
+        type: boolean
+        default: true
+
+  workflow_call:
+    secrets:
+      GH_PACKAGES_TOKEN:
+        required: true
+    inputs:
+      enable-windows-x64-msvc:
+        description: 'Enable Windows x64 MSVC build and packaging'
+        type: boolean
+        default: true
+      enable-windows-arm64-msvc:
+        description: 'Enable Windows ARM64 MSVC build and packaging'
+        type: boolean
+        default: true
+      enable-windows-x64-llvm:
+        description: 'Enable Windows x64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-windows-arm64-llvm:
+        description: 'Enable Windows ARM64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-macos-arm64-llvm:
+        description: 'Enable macOS ARM64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-macos-x64-llvm:
+        description: 'Enable macOS x64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-linux-x64-gcc:
+        description: 'Enable Linux x64 GCC build and packaging'
+        type: boolean
+        default: true
+      enable-linux-arm64-gcc:
+        description: 'Enable Linux ARM64 GCC build and packaging'
+        type: boolean
+        default: true
+      enable-linux-x64-llvm:
+        description: 'Enable Linux x64 Clang build and packaging'
+        type: boolean
+        default: true
+      enable-linux-arm64-llvm:
+        description: 'Enable Linux ARM64 Clang build and packaging'
+        type: boolean
+        default: true
+
+env:
+  # Controls whether each platform/architecture combination participates in build and packaging; set to 'true' to enable or 'false' to disable.
+  # For workflow_dispatch or workflow_call events, values come from inputs; other events use the defaults below.
+  enable-windows-x64-msvc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-x64-msvc) || 'true'}}
+  enable-windows-arm64-msvc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-arm64-msvc) || 'true'}}
+  enable-windows-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-x64-llvm) || 'true'}}
+  enable-windows-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-arm64-llvm) || 'true'}}
+  enable-macos-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-macos-arm64-llvm) || 'true'}}
+  enable-macos-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-macos-x64-llvm) || 'true'}}
+  enable-linux-x64-gcc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-x64-gcc) || 'true'}}
+  enable-linux-arm64-gcc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-arm64-gcc) || 'true'}}
+  enable-linux-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-x64-llvm) || 'true'}}
+  enable-linux-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-arm64-llvm) || 'true'}}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  call-build:
+    name: Build Artifacts
+    uses: ./.github/workflows/buildArtifacts.yml
+    secrets:
+      GH_PACKAGES_TOKEN: ${{secrets.GH_PACKAGES_TOKEN}}
+    with:
+      enable-windows-x64-msvc: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-windows-x64-msvc == true}}
+      enable-windows-arm64-msvc: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-windows-arm64-msvc == true}}
+      enable-windows-x64-llvm: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-windows-x64-llvm == true}}
+      enable-windows-arm64-llvm: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-windows-arm64-llvm == true}}
+      enable-macos-arm64-llvm: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-macos-arm64-llvm == true}}
+      enable-macos-x64-llvm: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-macos-x64-llvm == true}}
+      enable-linux-x64-gcc: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-linux-x64-gcc == true}}
+      enable-linux-arm64-gcc: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-linux-arm64-gcc == true}}
+      enable-linux-x64-llvm: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-linux-x64-llvm == true}}
+      enable-linux-arm64-llvm: ${{!contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) || inputs.enable-linux-arm64-llvm == true}}
+
+    permissions:
+      id-token: write
+      contents: read
+      attestations: write
+
+  # Generate the matrix JSON required by downstream jobs, excluding disabled platform/architecture combinations.
+  # Job-level if conditions do not support the matrix context, so this is how the matrix is filtered dynamically.
+  setup-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      package-matrix: ${{steps.gen-package.outputs.package-matrix}}
+      release-matrix: ${{steps.gen-release.outputs.release-matrix}}
+
+    steps:
+      - name: Clean Workspace
+        working-directory: ${{github.workspace}}
+        shell: pwsh
+        run: |
+          Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Configure Git to rewrite SSH URLs to HTTPS
+        shell: pwsh
+        run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate release matrix
+        id: gen-release
+        shell: pwsh
+        run: |
+          $json = ./scripts/ci/matrix/genReleaseMatrix.ps1 `
+            -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
+            -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
+            -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
+            -EnableWindowsLLVMArm64  '${{env.enable-windows-arm64-llvm}}' `
+            -EnableMacosLLVMArm64    '${{env.enable-macos-arm64-llvm}}' `
+            -EnableMacosLLVMX64      '${{env.enable-macos-x64-llvm}}' `
+            -EnableLinuxGCCX64       '${{env.enable-linux-x64-gcc}}' `
+            -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
+            -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
+            -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
+          "release-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+  create-release:
+    name: Create Release
+    needs: [call-build]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Clean Workspace
+        working-directory: ${{github.workspace}}
+        shell: pwsh
+        run: |
+          Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Generate Release Notes
+        id: notes
+        uses: RedCrafter07/release-notes-action@v1.0.0
+        with:
+          tag-name: ${{github.ref}}
+          token: ${{secrets.GITHUB_TOKEN}}
+          branch: 'main'
+
+      - name: Create Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          RELEASE_NOTES: ${{steps.notes.outputs.release-notes}}
+        run: |
+          printf '%s' "$RELEASE_NOTES" > notes.md
+          gh release create "${{github.ref_name}}" \
+            --repo "${{github.repository}}" \
+            --title "VocalShaper ${{github.ref_name}}" \
+            --notes-file notes.md \
+            --draft
+
+  release:
+    name: Upload Release
+    needs: [setup-matrix, create-release, call-build]
+    runs-on: ${{matrix.os}}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{fromJSON(needs.setup-matrix.outputs.release-matrix)}}
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Clean Workspace
+        working-directory: ${{github.workspace}}
+        shell: pwsh
+        run: |
+          Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Get Short SHA
+        uses: benjlevesque/short-sha@v3.0
+        id: short-sha
+        with:
+          length: 7
+
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: VocalShaper-${{matrix.artifacts-id}}-${{steps.short-sha.outputs.sha}}
+
+      - name: Package - Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{github.workspace}}
+        run: Compress-Archive -Path .\* -DestinationPath "VocalShaper-${{matrix.target-os}}-${{matrix.arch}}-${{matrix.compiler}}-${{matrix.build-type}}-${{github.ref_name}}.zip"
+
+      - name: Package - MacOS
+        if: runner.os == 'macOS'
+        shell: bash
+        working-directory: ${{github.workspace}}
+        run: |
+          asset="VocalShaper-${{matrix.target-os}}-${{matrix.arch}}-${{matrix.compiler}}-${{matrix.build-type}}-${{github.ref_name}}.zip"
+          ditto -c -k --sequesterRsrc . "${{runner.temp}}/package/$asset"
+          mv "${{runner.temp}}/package/$asset" .
+
+      - name: Package - Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{github.workspace}}
+        run: tar -zcvf "VocalShaper-${{matrix.target-os}}-${{matrix.arch}}-${{matrix.compiler}}-${{matrix.build-type}}-${{github.ref_name}}.tar.gz" ./*
+
+      - name: Generate SHA-256 Checksum
+        id: checksum
+        shell: pwsh
+        working-directory: ${{github.workspace}}
+        run: |
+          $extension = if ($env:RUNNER_OS -eq 'Linux') { 'tar.gz' } else { 'zip' }
+          $assetName = "VocalShaper-${{matrix.target-os}}-${{matrix.arch}}-${{matrix.compiler}}-${{matrix.build-type}}-${{github.ref_name}}.$extension"
+          $assets = @(Get-ChildItem -File | Where-Object { $_.Name -ceq $assetName })
+          if ($assets.Count -ne 1) {
+            throw "Expected exactly one package named '$assetName', found $($assets.Count)."
+          }
+          $asset = $assets[0]
+          $checksumAsset = "$($asset.Name).sha256"
+          $checksum = (Get-FileHash -Algorithm SHA256 -LiteralPath $asset.FullName).Hash.ToLowerInvariant()
+          "$checksum  $($asset.Name)" | Set-Content -NoNewline $checksumAsset
+          "asset=$($asset.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "checksum_asset=$checksumAsset" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload Release Asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: |
+          gh release upload "${{github.ref_name}}" \
+            "${{steps.checksum.outputs.asset}}" \
+            "${{steps.checksum.outputs.checksum_asset}}" \
+            --repo "${{github.repository}}"
+
+  release-docs:
+    name: Upload Documentation
+    needs: [create-release, call-build]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Clean Workspace
+        working-directory: ${{github.workspace}}
+        shell: pwsh
+        run: |
+          Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Get Short SHA
+        uses: benjlevesque/short-sha@v3.0
+        id: short-sha
+        with:
+          length: 7
+
+      - name: Download Documentation Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: VocalShaper-docs-${{steps.short-sha.outputs.sha}}
+          path: docs
+
+      - name: Package Documentation
+        working-directory: ${{github.workspace}}
+        shell: bash
+        run: tar -zcvf "VocalShaper-docs-${{github.ref_name}}.tar.gz" -C docs .
+
+      - name: Generate Documentation Checksum
+        working-directory: ${{github.workspace}}
+        shell: bash
+        run: sha256sum "VocalShaper-docs-${{github.ref_name}}.tar.gz" > "VocalShaper-docs-${{github.ref_name}}.tar.gz.sha256"
+
+      - name: Upload Documentation to Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: |
+          gh release upload "${{github.ref_name}}" \
+            "VocalShaper-docs-${{github.ref_name}}.tar.gz" \
+            "VocalShaper-docs-${{github.ref_name}}.tar.gz.sha256" \
+            --repo "${{github.repository}}"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Page Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'docs'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  publish-release:
+    name: Publish Release
+    needs: [create-release, release, release-docs]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Publish Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release edit "${{ github.ref_name }}" \
+            --repo "${{ github.repository }}" \
+            --draft=false
