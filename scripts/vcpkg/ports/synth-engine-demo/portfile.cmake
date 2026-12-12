@@ -1,7 +1,7 @@
 ﻿find_program (GIT git)
 
 set (GIT_URL "https://github.com/Do-sth-sharp/SynthEngineDemo.git")
-set (GIT_REV "8bdd446e6404cdc89f2b53c062967f3ce19f5cff")
+set (GIT_REV "v${VERSION}")
 
 set (SOURCE_PATH ${CURRENT_BUILDTREES_DIR}/src)
 
