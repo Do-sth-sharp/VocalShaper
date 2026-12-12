@@ -114,7 +114,7 @@ env:
   attestation: true
   cmake-version: '4.4.3'
   ninja-version: '1.13.2'
-  clang-version: '22.1.8'
+  clang-version: '20.1.8'
   gcc-version: '15.2'
   sha-length: 7
   username: Do-sth-sharp
