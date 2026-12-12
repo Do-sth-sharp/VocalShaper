@@ -224,15 +224,15 @@ jobs:
         arch: ${{runner.arch}}
         toolset: ${{env.msvc-version}}
 
+    - name: Initialize GCC Compiler
+      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
+      shell: pwsh
+      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
+
     - name: Initialize Clang Compiler
       if: matrix.compiler == 'Clang'
       shell: pwsh
       run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Initialize GCC Compiler
-      if: matrix.compiler == 'GCC'
-      shell: pwsh
-      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Install Packages Requirements on Mac
       if: runner.os == 'macOS' && env.mac-requirements != ''
@@ -355,15 +355,15 @@ jobs:
         arch: ${{runner.arch}}
         toolset: ${{env.msvc-version}}
 
+    - name: Initialize GCC Compiler
+      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
+      shell: pwsh
+      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
+
     - name: Initialize Clang Compiler
       if: matrix.compiler == 'Clang'
       shell: pwsh
       run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Initialize GCC Compiler
-      if: matrix.compiler == 'GCC'
-      shell: pwsh
-      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Install Packages Requirements on Mac
       if: runner.os == 'macOS' && env.mac-requirements != ''
