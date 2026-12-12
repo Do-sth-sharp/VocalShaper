@@ -123,7 +123,7 @@ env:
   feed-url: https://nuget.pkg.github.com/Do-sth-sharp/index.json
   vcpkg-binary-sources: "clear;nuget,https://nuget.pkg.github.com/Do-sth-sharp/index.json,readwrite"
   apt-source: ''
-  linux-requirements: 'autoconf autoconf-archive automake libtool libgles2-mesa-dev libwebkit2gtk-4.1-dev patchelf'
+  linux-requirements: 'autoconf autoconf-archive automake libtool libltdl-dev libgles2-mesa-dev libwebkit2gtk-4.1-dev patchelf'
   mac-requirements: ''
 
 jobs:
