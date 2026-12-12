@@ -49,17 +49,27 @@
 .vscode/**
 .idea/**
 
-# Build caches
-[Oo]ut/**
-[Bb]uild/**
-[Ii]nstall/**
-cmake-build-*/**
+# Build Output
+/[Bb]uild/
+/[Ii]nstall/
+/[Oo]ut/
+/cmake-build-*/
 
 # Github Action Ninja
-ninja-build/**
+/ninja-build/
+
+# vcpkg Packages
+/vcpkg_installed/
 
 # Resources
 *.aps
 
 # Caches
-caches/**
+/caches/
+
+# Mac Finder Data
+.DS_Store
+
+# clangd cache
+.cache
+compile_commands.json
