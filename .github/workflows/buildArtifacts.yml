@@ -278,7 +278,7 @@ jobs:
         ./scripts/ci/setup/addNuGetSource.ps1 `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}"
+          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Install Packages
@@ -407,7 +407,7 @@ jobs:
         ./scripts/ci/setup/addNuGetSource.ps1 `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}"
+          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Configure CMake
@@ -516,7 +516,7 @@ jobs:
         ./scripts/ci/setup/addNuGetSource.ps1 `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}"
+          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Configure CMake
