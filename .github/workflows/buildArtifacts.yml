@@ -135,14 +135,34 @@ jobs:
         id: gen-prepare
         shell: pwsh
         run: |
-          $json = ./scripts/ci/matrix/genPrepareMatrix.ps1
+          $json = ./scripts/ci/matrix/genPrepareMatrix.ps1 `
+            -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
+            -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
+            -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
+            -EnableWindowsLLVMArm64  '${{env.enable-windows-arm64-llvm}}' `
+            -EnableMacosLLVMArm64    '${{env.enable-macos-arm64-llvm}}' `
+            -EnableMacosLLVMX64      '${{env.enable-macos-x64-llvm}}' `
+            -EnableLinuxGCCX64       '${{env.enable-linux-x64-gcc}}' `
+            -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
+            -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
+            -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
           "prepare-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Generate build matrix
         id: gen-build
         shell: pwsh
         run: |
-          $json = ./scripts/ci/matrix/genBuildMatrix.ps1
+          $json = ./scripts/ci/matrix/genBuildMatrix.ps1 `
+            -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
+            -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
+            -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
+            -EnableWindowsLLVMArm64  '${{env.enable-windows-arm64-llvm}}' `
+            -EnableMacosLLVMArm64    '${{env.enable-macos-arm64-llvm}}' `
+            -EnableMacosLLVMX64      '${{env.enable-macos-x64-llvm}}' `
+            -EnableLinuxGCCX64       '${{env.enable-linux-x64-gcc}}' `
+            -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
+            -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
+            -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
           "build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
   prepare-package:
