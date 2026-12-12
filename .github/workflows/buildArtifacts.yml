@@ -212,22 +212,6 @@ jobs:
         cmakeVersion: ${{env.cmake-version}}
         ninjaVersion: ${{env.ninja-version}}
 
-    - name: Install vcpkg Windows
-      if: runner.os == 'Windows'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Install vcpkg Mac or Linux
-      if: runner.os == 'macOS' || runner.os == 'Linux'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: bash
-      run: |
-        bash ./bootstrap-vcpkg.sh
-        if [[ "${{matrix.vcpkg-force-system-binaries}}" == "true" ]]; then
-          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
-        fi
-
     - name: Install MSVC Toolset
       if: matrix.compiler == 'MSVC'
       shell: pwsh
@@ -264,6 +248,22 @@ jobs:
       run: |
         sudo apt update
         sudo apt install -y ${{env.linux-requirements}}
+
+    - name: Install vcpkg Windows
+      if: runner.os == 'Windows'
+      working-directory: ${{github.workspace}}/vcpkg
+      shell: cmd
+      run: .\bootstrap-vcpkg.bat
+
+    - name: Install vcpkg Mac or Linux
+      if: runner.os == 'macOS' || runner.os == 'Linux'
+      working-directory: ${{github.workspace}}/vcpkg
+      shell: bash
+      run: |
+        bash ./bootstrap-vcpkg.sh
+        if [[ "${{matrix.vcpkg-force-system-binaries}}" == "true" ]]; then
+          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
+        fi
 
     - name: Install Mono
       if: runner.os != 'Windows'
@@ -346,22 +346,6 @@ jobs:
         cmakeVersion: ${{env.cmake-version}}
         ninjaVersion: ${{env.ninja-version}}
 
-    - name: Install vcpkg Windows
-      if: runner.os == 'Windows'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Install vcpkg Mac or Linux
-      if: runner.os == 'macOS' || runner.os == 'Linux'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: bash
-      run: |
-        bash ./bootstrap-vcpkg.sh
-        if [[ "${{matrix.vcpkg-force-system-binaries}}" == "true" ]]; then
-          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
-        fi
-
     - name: Install MSVC Toolset
       if: matrix.compiler == 'MSVC'
       shell: pwsh
@@ -398,6 +382,22 @@ jobs:
       run: |
         sudo apt update
         sudo apt install -y ${{env.linux-requirements}}
+
+    - name: Install vcpkg Windows
+      if: runner.os == 'Windows'
+      working-directory: ${{github.workspace}}/vcpkg
+      shell: cmd
+      run: .\bootstrap-vcpkg.bat
+
+    - name: Install vcpkg Mac or Linux
+      if: runner.os == 'macOS' || runner.os == 'Linux'
+      working-directory: ${{github.workspace}}/vcpkg
+      shell: bash
+      run: |
+        bash ./bootstrap-vcpkg.sh
+        if [[ "${{matrix.vcpkg-force-system-binaries}}" == "true" ]]; then
+          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
+        fi
 
     - name: Install Mono
       if: runner.os != 'Windows'
@@ -505,11 +505,6 @@ jobs:
         cmakeVersion: ${{env.cmake-version}}
         ninjaVersion: ${{env.ninja-version}}
 
-    - name: Install vcpkg Windows
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
     - name: Install MSVC Toolset
       shell: pwsh
       run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
@@ -519,6 +514,11 @@ jobs:
       with:
         arch: ${{runner.arch}}
         toolset: ${{env.msvc-version}}
+
+    - name: Install vcpkg Windows
+      working-directory: ${{github.workspace}}/vcpkg
+      shell: cmd
+      run: .\bootstrap-vcpkg.bat
 
     - name: Add NuGet Sources
       shell: pwsh
