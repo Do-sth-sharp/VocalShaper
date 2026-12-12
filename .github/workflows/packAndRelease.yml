@@ -144,7 +144,6 @@ jobs:
   setup-matrix:
     runs-on: ubuntu-latest
     outputs:
-      package-matrix: ${{steps.gen-package.outputs.package-matrix}}
       release-matrix: ${{steps.gen-release.outputs.release-matrix}}
 
     steps:
@@ -219,6 +218,7 @@ jobs:
   release:
     name: Upload Release
     needs: [setup-matrix, create-release, call-build]
+    if: needs.setup-matrix.outputs.release-matrix != '[]'
     runs-on: ${{matrix.os}}
 
     strategy:

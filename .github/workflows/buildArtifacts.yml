@@ -99,6 +99,18 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # Controls whether each platform/architecture combination participates in build and packaging; set to 'true' to enable or 'false' to disable.
+  # For workflow_dispatch or workflow_call events, values come from inputs; other events use the defaults below.
+  enable-windows-x64-msvc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-x64-msvc) || 'true'}}
+  enable-windows-arm64-msvc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-arm64-msvc) || 'true'}}
+  enable-windows-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-x64-llvm) || 'true'}}
+  enable-windows-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-windows-arm64-llvm) || 'true'}}
+  enable-macos-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-macos-arm64-llvm) || 'true'}}
+  enable-macos-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-macos-x64-llvm) || 'true'}}
+  enable-linux-x64-gcc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-x64-gcc) || 'true'}}
+  enable-linux-arm64-gcc: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-arm64-gcc) || 'true'}}
+  enable-linux-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-x64-llvm) || 'true'}}
+  enable-linux-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-arm64-llvm) || 'true'}}
   attestation: true
   cmake-version: 'latestrc'
   ninja-version: '1.13.2'
@@ -168,6 +180,7 @@ jobs:
 
   prepare-package:
     needs: [setup-matrix]
+    if: needs.setup-matrix.outputs.prepare-matrix != '[]'
     runs-on: ${{matrix.os}}
 
     strategy:
@@ -291,6 +304,7 @@ jobs:
   build:
     runs-on: ${{matrix.os}}
     needs: [setup-matrix, prepare-package]
+    if: needs.setup-matrix.outputs.build-matrix != '[]'
 
     strategy:
       fail-fast: false
