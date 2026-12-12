@@ -114,9 +114,9 @@ env:
   attestation: true
   cmake-version: '4.4.3'
   ninja-version: '1.13.2'
-  msvc-version: '14.52'
+  #msvc-version: '14.52'
   clang-version: '23.1.7'
-  gcc-version: '15.2'
+  #gcc-version: '15.2'
   sha-length: 7
   username: Do-sth-sharp
   vcpkg-exe: ${{ github.workspace }}/vcpkg/vcpkg
@@ -212,25 +212,25 @@ jobs:
         cmakeVersion: ${{env.cmake-version}}
         ninjaVersion: ${{env.ninja-version}}
 
-    - name: Install MSVC Toolset
-      if: matrix.compiler == 'MSVC'
-      shell: pwsh
-      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+#    - name: Install MSVC Toolset
+#      if: matrix.compiler == 'MSVC'
+#      shell: pwsh
+#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{runner.arch}}
-        toolset: ${{env.msvc-version}}
+        #toolset: ${{env.msvc-version}}
 
-    - name: Initialize GCC Compiler
-      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
-      shell: pwsh
-      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
+#    - name: Initialize GCC Compiler
+#      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
+#      shell: pwsh
+#      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize Clang Compiler
-      if: matrix.compiler == 'Clang'
+      if: matrix.compiler == 'Clang' && runner.os == 'Windows'
       shell: pwsh
       run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
 
@@ -343,25 +343,25 @@ jobs:
         cmakeVersion: ${{env.cmake-version}}
         ninjaVersion: ${{env.ninja-version}}
 
-    - name: Install MSVC Toolset
-      if: matrix.compiler == 'MSVC'
-      shell: pwsh
-      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+#    - name: Install MSVC Toolset
+#      if: matrix.compiler == 'MSVC'
+#      shell: pwsh
+#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{runner.arch}}
-        toolset: ${{env.msvc-version}}
+        #toolset: ${{env.msvc-version}}
 
-    - name: Initialize GCC Compiler
-      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
-      shell: pwsh
-      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
+#    - name: Initialize GCC Compiler
+#      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
+#      shell: pwsh
+#      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize Clang Compiler
-      if: matrix.compiler == 'Clang'
+      if: matrix.compiler == 'Clang' && runner.os == 'Windows'
       shell: pwsh
       run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
 
@@ -499,15 +499,15 @@ jobs:
         cmakeVersion: ${{env.cmake-version}}
         ninjaVersion: ${{env.ninja-version}}
 
-    - name: Install MSVC Toolset
-      shell: pwsh
-      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
+#    - name: Install MSVC Toolset
+#      shell: pwsh
+#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
 
     - name: Initialize MSVC Environment
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{runner.arch}}
-        toolset: ${{env.msvc-version}}
+        #toolset: ${{env.msvc-version}}
 
     - name: Install vcpkg Windows
       working-directory: ${{github.workspace}}/vcpkg
