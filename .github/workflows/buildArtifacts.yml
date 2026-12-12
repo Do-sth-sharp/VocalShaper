@@ -445,7 +445,7 @@ jobs:
 
   build-docs:
     runs-on: windows-latest
-    needs: [setup-matrix, prepare-package]
+    needs: [prepare-package]
 
     env:
       cmake-preset: windows-x64-msvc-debug
