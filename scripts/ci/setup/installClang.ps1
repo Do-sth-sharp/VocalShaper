@@ -304,11 +304,29 @@ function Install-LLVMViaHomebrew {
 
     $installedVersion = $versionParts[-1]
 
-    if ($installedVersion -ne $ExpectedVersion) {
+    # Homebrew may append a formula revision, e.g. 23.1.7_1.
+    # The suffix is Homebrew packaging metadata, not an upstream LLVM version.
+    # Compare the upstream version while retaining the full value for diagnostics.
+    $versionMatch = [regex]::Match(
+        $installedVersion,
+        '^(?<upstream>\d+(?:\.\d+){0,2})(?:_(?<revision>\d+))?$'
+    )
+
+    if (-not $versionMatch.Success) {
+        throw "Unable to parse Homebrew LLVM version: $installedVersion"
+    }
+
+    $installedUpstreamVersion = $versionMatch.Groups["upstream"].Value
+
+    if ($installedUpstreamVersion -ne $ExpectedVersion) {
         throw @"
-Homebrew installed LLVM $installedVersion, but the requested release is $ExpectedVersion.
+Homebrew installed LLVM $installedVersion (upstream version $installedUpstreamVersion), but the requested release is $ExpectedVersion.
 The fallback will not silently substitute a different LLVM version.
 "@
+    }
+
+    if ($versionMatch.Groups["revision"].Success) {
+        Write-Host "Homebrew formula revision: $($versionMatch.Groups['revision'].Value)"
     }
 
     $prefixOutput = & $brew --prefix llvm
