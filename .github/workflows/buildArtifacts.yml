@@ -115,7 +115,7 @@ env:
   cmake-version: '4.4.3'
   ninja-version: '1.13.2'
   msvc-version: '14.52'
-  clang-version: '23.1'
+  clang-version: '23.1.7'
   gcc-version: '15'
   sha-length: 7
   username: Do-sth-sharp
@@ -226,10 +226,8 @@ jobs:
 
     - name: Initialize Clang Compiler
       if: matrix.compiler == 'Clang'
-      uses: KyleMayes/install-llvm-action@v2
-      with:
-        version: ${{env.clang-version}}
-        directory: ${{runner.temp}}/llvm
+      shell: pwsh
+      run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize GCC Compiler
       if: matrix.compiler == 'GCC'
@@ -360,10 +358,8 @@ jobs:
 
     - name: Initialize Clang Compiler
       if: matrix.compiler == 'Clang'
-      uses: KyleMayes/install-llvm-action@v2
-      with:
-        version: ${{env.clang-version}}
-        directory: ${{runner.temp}}/llvm
+      shell: pwsh
+      run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize GCC Compiler
       if: matrix.compiler == 'GCC'
