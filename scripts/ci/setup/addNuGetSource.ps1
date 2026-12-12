@@ -121,15 +121,6 @@ $passwordElement.SetAttribute('key', 'ClearTextPassword')
 $passwordElement.SetAttribute('value', $Token)
 [void]$githubPackages.AppendChild($passwordElement)
 
-# API keys.
-$apiKeys = $xml.CreateElement('apikeys')
-[void]$configuration.AppendChild($apiKeys)
-
-$apiKey = $xml.CreateElement('add')
-$apiKey.SetAttribute('key', $FeedUrl)
-$apiKey.SetAttribute('value', $Token)
-[void]$apiKeys.AppendChild($apiKey)
-
 # Save NuGet.Config.
 $settings = New-Object System.Xml.XmlWriterSettings
 $settings.Encoding = New-Object System.Text.UTF8Encoding($false)
@@ -153,6 +144,15 @@ if (-not $IsWindows) {
 
         throw 'Failed to restrict NuGet.Config permissions.'
     }
+}
+
+# Configure NuGet API key through environment variable.
+$env:NUGET_API_KEY = $Token
+
+# Export API key to subsequent GitHub Actions steps.
+if ($env:GITHUB_ENV) {
+    "NUGET_API_KEY=$Token" |
+        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 }
 
 # Configure vcpkg binary cache.
