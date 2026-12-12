@@ -267,8 +267,8 @@
             "cacheVariables": {
                 "CMAKE_SYSTEM_PROCESSOR": "aarch64",
                 "VCPKG_TARGET_TRIPLET": "arm64-linux-llvm",
-                "CMAKE_C_COMPILER_TARGET": "aarch64-unknown-linux-gnu",
-                "CMAKE_CXX_COMPILER_TARGET": "aarch64-unknown-linux-gnu",
+                "CMAKE_C_COMPILER_TARGET": "aarch64-linux-gnu",
+                "CMAKE_CXX_COMPILER_TARGET": "aarch64-linux-gnu",
                 "CMAKE_C_FLAGS": "-march=armv8-a+simd",
                 "CMAKE_CXX_FLAGS": "-march=armv8-a+simd"
             },
