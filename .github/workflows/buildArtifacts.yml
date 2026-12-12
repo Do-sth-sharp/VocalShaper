@@ -30,7 +30,7 @@ on:
       enable-macos-x64-llvm:
         description: 'Enable macOS x64 Clang build and packaging'
         type: boolean
-        default: true
+        default: false
       enable-linux-x64-gcc:
         description: 'Enable Linux x64 GCC build and packaging'
         type: boolean
@@ -76,7 +76,7 @@ on:
       enable-macos-x64-llvm:
         description: 'Enable macOS x64 Clang build and packaging'
         type: boolean
-        default: true
+        default: false
       enable-linux-x64-gcc:
         description: 'Enable Linux x64 GCC build and packaging'
         type: boolean
