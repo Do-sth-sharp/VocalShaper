@@ -119,7 +119,7 @@ env:
   #gcc-version: '15.2'
   sha-length: 7
   USERNAME: Do-sth-sharp
-  VCPKD_EXE: ${{ github.workspace }}/vcpkg/vcpkg
+  VCPKG_EXE: ${{ github.workspace }}/vcpkg/vcpkg
   FEED_URL: https://nuget.pkg.github.com/Do-sth-sharp/index.json
   VCPKG_BINARY_SOURCES: "clear;nuget,https://nuget.pkg.github.com/Do-sth-sharp/index.json,readwrite"
   apt-source: ''
