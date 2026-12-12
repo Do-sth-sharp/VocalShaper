@@ -116,7 +116,7 @@ env:
   ninja-version: '1.13.2'
   msvc-version: '14.52'
   clang-version: '23.1.7'
-  gcc-version: '15'
+  gcc-version: '15.3'
   sha-length: 7
   username: Do-sth-sharp
   vcpkg-exe: ${{ github.workspace }}/vcpkg/vcpkg
@@ -231,9 +231,8 @@ jobs:
 
     - name: Initialize GCC Compiler
       if: matrix.compiler == 'GCC'
-      uses: Dup4/actions-setup-gcc@v1
-      with:
-       version: ${{env.gcc-version}}
+      shell: pwsh
+      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Install Packages Requirements on Mac
       if: runner.os == 'macOS' && env.mac-requirements != ''
@@ -363,9 +362,8 @@ jobs:
 
     - name: Initialize GCC Compiler
       if: matrix.compiler == 'GCC'
-      uses: Dup4/actions-setup-gcc@v1
-      with:
-       version: ${{env.gcc-version}}
+      shell: pwsh
+      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Install Packages Requirements on Mac
       if: runner.os == 'macOS' && env.mac-requirements != ''
