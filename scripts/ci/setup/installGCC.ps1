@@ -29,13 +29,22 @@ function Invoke-Native {
 
     Write-Host "> $Command $($Arguments -join ' ')"
 
-    & $Command @Arguments
+    # Capture native stdout to prevent it from contaminating
+    # the PowerShell function's return value.
+    $output = & $Command @Arguments
+    $exitCode = $LASTEXITCODE
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "Command failed: $Command (exit code $LASTEXITCODE)"
+    # Display native output without emitting it to the success stream.
+    if ($null -ne $output) {
+        $output | ForEach-Object {
+            Write-Host $_
+        }
+    }
+
+    if ($exitCode -ne 0) {
+        throw "Command failed: $Command (exit code $exitCode)"
     }
 }
-
 
 function ConvertTo-NormalizedArchitecture {
     param(
