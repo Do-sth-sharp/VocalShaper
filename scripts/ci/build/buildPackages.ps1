@@ -113,7 +113,7 @@ if (-not $triplet) {
     exit 1
 }
 
-# Locate vcpkg and generate the manifest.
+# Locate the vcpkg executable.
 $vcpkgExe = Join-Path $vcpkgRoot "vcpkg.exe"
 if (-not (Test-Path $vcpkgExe)) {
     $vcpkgExe = Join-Path $vcpkgRoot "vcpkg"
@@ -126,25 +126,6 @@ if (-not (Test-Path $vcpkgExe)) {
 Write-Host "Preset: $PresetName"
 Write-Host "Triplet: $triplet"
 Write-Host "VCPKG Root: $vcpkgRoot"
-
-$generateManifestScript = Join-Path $sourceDir "scripts/cmake/GenerateManifest.cmake"
-if (-not (Test-Path $generateManifestScript)) {
-    Write-Error "Could not find GenerateManifest.cmake: $generateManifestScript"
-    exit 1
-}
-
-$cmakeExe = Get-Command cmake -ErrorAction SilentlyContinue
-if (-not $cmakeExe) {
-    Write-Error "Could not find the cmake executable"
-    exit 1
-}
-
-Write-Host "Generating vcpkg.json with: $generateManifestScript"
-& $cmakeExe.Source "-DVCPKG_TARGET_TRIPLET=$triplet" "-DREPO_ROOT_DIR=$sourceDir" -P $generateManifestScript
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "Failed to generate vcpkg.json"
-    exit $LASTEXITCODE
-}
 
 # Run package installation.
 $cmd = "& `"$vcpkgExe`" install --triplet=$triplet"
