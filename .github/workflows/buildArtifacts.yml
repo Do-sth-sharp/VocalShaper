@@ -114,6 +114,7 @@ env:
   attestation: true
   cmake-version: '4.4.3'
   ninja-version: '1.13.2'
+  msvc-version: '19.52'
   clang-version: '20.1.8'
   gcc-version: '15.2'
   sha-length: 7
@@ -227,11 +228,17 @@ jobs:
           echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
         fi
 
+    - name: Install MSVC Toolset
+      if: matrix.compiler == 'MSVC'
+      shell: pwsh
+      run: ./scripts/ci/setup/installMSVC.ps1 -CompilerVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{runner.arch}}
+        toolset: ${{env.msvc-version}}
 
     - name: Initialize Clang Compiler
       if: matrix.compiler == 'Clang'
@@ -240,7 +247,7 @@ jobs:
         version: ${{env.clang-version}}
         directory: ${{runner.temp}}/llvm
 
-    - name: Setup GCC Compiler
+    - name: Initialize GCC Compiler
       if: matrix.compiler == 'GCC'
       uses: Dup4/actions-setup-gcc@v1
       with:
@@ -355,11 +362,17 @@ jobs:
           echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
         fi
 
+    - name: Install MSVC Toolset
+      if: matrix.compiler == 'MSVC'
+      shell: pwsh
+      run: ./scripts/ci/setup/installMSVC.ps1 -CompilerVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{runner.arch}}
+        toolset: ${{env.msvc-version}}
 
     - name: Initialize Clang Compiler
       if: matrix.compiler == 'Clang'
@@ -368,7 +381,7 @@ jobs:
         version: ${{env.clang-version}}
         directory: ${{runner.temp}}/llvm
 
-    - name: Setup GCC Compiler
+    - name: Initialize GCC Compiler
       if: matrix.compiler == 'GCC'
       uses: Dup4/actions-setup-gcc@v1
       with:
@@ -497,10 +510,15 @@ jobs:
       shell: cmd
       run: .\bootstrap-vcpkg.bat
 
+    - name: Install MSVC Toolset
+      shell: pwsh
+      run: ./scripts/ci/setup/installMSVC.ps1 -CompilerVersion '${{env.msvc-version}}' -Architecture 'x64'
+
     - name: Initialize MSVC Environment
       uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{runner.arch}}
+        toolset: ${{env.msvc-version}}
 
     - name: Add NuGet Sources
       shell: pwsh
