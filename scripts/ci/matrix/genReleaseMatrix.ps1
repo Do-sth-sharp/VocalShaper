@@ -26,26 +26,26 @@ $enabled = @{
 
 # release matrix: same combos as package but without artifact-match
 $releaseAll = @(
-    @{ 'target-os'='Windows';       arch='x64';   os='windows-latest';   'compiler'='MSVC';    'build-type'='Debug';    'artifacts-id'='windows-x64-msvc-debug';      key='windows-x64-msvc' }
-    @{ 'target-os'='Windows';       arch='x64';   os='windows-latest';   'compiler'='MSVC';    'build-type'='Release';  'artifacts-id'='windows-x64-msvc-release';    key='windows-x64-msvc' }
+    @{ 'target-os'='Windows';       arch='x64';   os='windows-2025';     'compiler'='MSVC';    'build-type'='Debug';    'artifacts-id'='windows-x64-msvc-debug';      key='windows-x64-msvc' }
+    @{ 'target-os'='Windows';       arch='x64';   os='windows-2025';     'compiler'='MSVC';    'build-type'='Release';  'artifacts-id'='windows-x64-msvc-release';    key='windows-x64-msvc' }
     @{ 'target-os'='Windows';       arch='arm64'; os='windows-11-arm';   'compiler'='MSVC';    'build-type'='Debug';    'artifacts-id'='windows-arm64-msvc-debug';    key='windows-arm64-msvc' }
     @{ 'target-os'='Windows';       arch='arm64'; os='windows-11-arm';   'compiler'='MSVC';    'build-type'='Release';  'artifacts-id'='windows-arm64-msvc-release';  key='windows-arm64-msvc' }
-    @{ 'target-os'='Windows';       arch='x64';   os='windows-latest';   'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='windows-x64-llvm-debug';      key='windows-x64-llvm' }
-    @{ 'target-os'='Windows';       arch='x64';   os='windows-latest';   'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='windows-x64-llvm-release';    key='windows-x64-llvm' }
+    @{ 'target-os'='Windows';       arch='x64';   os='windows-2025';     'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='windows-x64-llvm-debug';      key='windows-x64-llvm' }
+    @{ 'target-os'='Windows';       arch='x64';   os='windows-2025';     'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='windows-x64-llvm-release';    key='windows-x64-llvm' }
     @{ 'target-os'='Windows';       arch='arm64'; os='windows-11-arm';   'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='windows-arm64-llvm-debug';    key='windows-arm64-llvm' }
     @{ 'target-os'='Windows';       arch='arm64'; os='windows-11-arm';   'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='windows-arm64-llvm-release';  key='windows-arm64-llvm' }
-    @{ 'target-os'='MacOS';         arch='arm64'; os='macos-latest';     'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='osx-arm64-llvm-debug';        key='macos-arm64-llvm' }
-    @{ 'target-os'='MacOS';         arch='arm64'; os='macos-latest';     'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='osx-arm64-llvm-release';      key='macos-arm64-llvm' }
+    @{ 'target-os'='MacOS';         arch='arm64'; os='macos-26';         'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='osx-arm64-llvm-debug';        key='macos-arm64-llvm' }
+    @{ 'target-os'='MacOS';         arch='arm64'; os='macos-26';         'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='osx-arm64-llvm-release';      key='macos-arm64-llvm' }
     @{ 'target-os'='MacOS';         arch='x64';   os='macos-26-intel';   'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='osx-x64-llvm-debug';          key='macos-x64-llvm' }
     @{ 'target-os'='MacOS';         arch='x64';   os='macos-26-intel';   'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='osx-x64-llvm-release';        key='macos-x64-llvm' }
-    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-latest';    'compiler'='GCC';     'build-type'='Debug';    'artifacts-id'='linux-x64-gcc-debug';         key='linux-x64-gcc' }
-    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-latest';    'compiler'='GCC';     'build-type'='Release';  'artifacts-id'='linux-x64-gcc-release';       key='linux-x64-gcc' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-24.04-arm'; 'compiler'='GCC';     'build-type'='Debug';    'artifacts-id'='linux-arm64-gcc-debug';       key='linux-arm64-gcc' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-24.04-arm'; 'compiler'='GCC';     'build-type'='Release';  'artifacts-id'='linux-arm64-gcc-release';     key='linux-arm64-gcc' }
-    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-latest';    'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='linux-x64-llvm-debug';        key='linux-x64-llvm' }
-    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-latest';    'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='linux-x64-llvm-release';      key='linux-x64-llvm' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-24.04-arm'; 'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='linux-arm64-llvm-debug';      key='linux-arm64-llvm' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-24.04-arm'; 'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='linux-arm64-llvm-release';    key='linux-arm64-llvm' }
+    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='GCC';     'build-type'='Debug';    'artifacts-id'='linux-x64-gcc-debug';         key='linux-x64-gcc' }
+    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='GCC';     'build-type'='Release';  'artifacts-id'='linux-x64-gcc-release';       key='linux-x64-gcc' }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';     'build-type'='Debug';    'artifacts-id'='linux-arm64-gcc-debug';       key='linux-arm64-gcc' }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';     'build-type'='Release';  'artifacts-id'='linux-arm64-gcc-release';     key='linux-arm64-gcc' }
+    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='linux-x64-llvm-debug';        key='linux-x64-llvm' }
+    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='linux-x64-llvm-release';      key='linux-x64-llvm' }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';   'build-type'='Debug';    'artifacts-id'='linux-arm64-llvm-debug';      key='linux-arm64-llvm' }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';   'build-type'='Release';  'artifacts-id'='linux-arm64-llvm-release';    key='linux-arm64-llvm' }
 )
 $release = @($releaseAll | Where-Object { $enabled[$_.key] } | ForEach-Object { $_.Remove('key'); $_ })
 

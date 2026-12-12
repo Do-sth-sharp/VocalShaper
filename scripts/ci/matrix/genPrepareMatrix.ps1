@@ -26,16 +26,16 @@ $enabled = @{
 
 # prepare-package matrix: one entry per enabled platform/arch (debug preset only)
 $prepareAll = @(
-    @{ 'target-os'='Windows';       arch='x64';   os='windows-latest';   'compiler'='MSVC';     'cmake-preset'='windows-x64-msvc-debug';      key='windows-x64-msvc' }
+    @{ 'target-os'='Windows';       arch='x64';   os='windows-2025';     'compiler'='MSVC';     'cmake-preset'='windows-x64-msvc-debug';      key='windows-x64-msvc' }
     @{ 'target-os'='Windows';       arch='arm64'; os='windows-11-arm';   'compiler'='MSVC';     'cmake-preset'='windows-arm64-msvc-debug';    key='windows-arm64-msvc' }
-    @{ 'target-os'='Windows';       arch='x64';   os='windows-latest';   'compiler'='Clang';    'cmake-preset'='windows-x64-llvm-debug';      key='windows-x64-llvm' }
+    @{ 'target-os'='Windows';       arch='x64';   os='windows-2025';     'compiler'='Clang';    'cmake-preset'='windows-x64-llvm-debug';      key='windows-x64-llvm' }
     @{ 'target-os'='Windows';       arch='arm64'; os='windows-11-arm';   'compiler'='Clang';    'cmake-preset'='windows-arm64-llvm-debug';    key='windows-arm64-llvm' }
-    @{ 'target-os'='MacOS';         arch='arm64'; os='macos-latest';     'compiler'='Clang';    'cmake-preset'='osx-arm64-llvm-debug';        key='macos-arm64-llvm' }
+    @{ 'target-os'='MacOS';         arch='arm64'; os='macos-26';         'compiler'='Clang';    'cmake-preset'='osx-arm64-llvm-debug';        key='macos-arm64-llvm' }
     @{ 'target-os'='MacOS';         arch='x64';   os='macos-26-intel';   'compiler'='Clang';    'cmake-preset'='osx-x64-llvm-debug';          key='macos-x64-llvm' }
-    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-latest';    'compiler'='GCC';      'cmake-preset'='linux-x64-gcc-debug';         key='linux-x64-gcc' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-24.04-arm'; 'compiler'='GCC';      'cmake-preset'='linux-arm64-gcc-debug';       key='linux-arm64-gcc'; 'vcpkg-force-system-binaries'=$true }
-    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-latest';    'compiler'='Clang';    'cmake-preset'='linux-x64-llvm-debug';        key='linux-x64-llvm' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-24.04-arm'; 'compiler'='Clang';    'cmake-preset'='linux-arm64-llvm-debug';      key='linux-arm64-llvm'; 'vcpkg-force-system-binaries'=$true }
+    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='GCC';      'cmake-preset'='linux-x64-gcc-debug';         key='linux-x64-gcc' }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';      'cmake-preset'='linux-arm64-gcc-debug';       key='linux-arm64-gcc'; 'vcpkg-force-system-binaries'=$true }
+    @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='Clang';    'cmake-preset'='linux-x64-llvm-debug';        key='linux-x64-llvm' }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';    'cmake-preset'='linux-arm64-llvm-debug';      key='linux-arm64-llvm'; 'vcpkg-force-system-binaries'=$true }
 )
 $prepare = @($prepareAll | Where-Object { $enabled[$_.key] } | ForEach-Object { $_.Remove('key'); $_ })
 
