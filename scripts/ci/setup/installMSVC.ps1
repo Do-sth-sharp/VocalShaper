@@ -7,8 +7,8 @@
 	the requested compiler and Visual Studio release versions. Requires an existing
 	Visual Studio or Build Tools installation and administrator privileges.
 
-.PARAMETER CompilerVersion
-	The MSVC compiler version in major.minor form, for example 19.52.
+.PARAMETER ToolsetVersion
+	The VC toolset version in major.minor form, for example 14.52.
 
 .PARAMETER Architecture
 	The target architecture to install: x64 or ARM64.
@@ -20,8 +20,8 @@
 [CmdletBinding()]
 param(
 	[Parameter(Mandatory = $true)]
-	[ValidatePattern('^19\.\d+$')]
-	[string]$CompilerVersion,
+	[ValidatePattern('^14\.\d+$')]
+	[string]$ToolsetVersion,
 
 	[ValidateSet('x64', 'ARM64')]
 	[string]$Architecture = 'x64'
@@ -34,8 +34,7 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
 	throw 'MSVC can only be installed on Windows.'
 }
 
-$compilerMinorVersion = ($CompilerVersion -split '\.')[1]
-$toolsetVersionPrefix = "14.$compilerMinorVersion."
+$toolsetVersionPrefix = "$ToolsetVersion."
 
 $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
 $vswherePath = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -70,7 +69,7 @@ function Get-InstalledTargetToolsets {
 
 $installedToolsets = @(Get-InstalledTargetToolsets)
 if ($installedToolsets.Count -gt 0) {
-	Write-Host "MSVC $CompilerVersion ($Architecture) is already installed at $($installedToolsets[0].FullName)."
+	Write-Host "MSVC toolset $ToolsetVersion ($Architecture) is already installed at $($installedToolsets[0].FullName)."
 	exit 0
 }
 
@@ -82,7 +81,7 @@ if (-not (Test-Path -LiteralPath $installerPath)) {
 	throw "Could not find the Visual Studio Installer: $installerPath"
 }
 
-Write-Host "Installing MSVC $CompilerVersion ($Architecture) using component $componentId..."
+Write-Host "Installing MSVC toolset $ToolsetVersion ($Architecture) using component $componentId..."
 & $installerPath modify --installPath $InstallationPath --add $componentId --quiet --norestart --wait
 if ($LASTEXITCODE -ne 0) {
 	throw "Visual Studio Installer failed with exit code $LASTEXITCODE."
@@ -90,7 +89,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $installedToolsets = @(Get-InstalledTargetToolsets)
 if ($installedToolsets.Count -eq 0) {
-	throw "MSVC $CompilerVersion ($Architecture) installation completed, but the toolset was not found under $toolsetRoot. Check that the Visual Studio release version and component ID are valid."
+	throw "MSVC toolset $ToolsetVersion ($Architecture) installation completed, but the toolset was not found under $toolsetRoot. Check that the Visual Studio release version and component ID are valid."
 }
 
-Write-Host "MSVC $CompilerVersion ($Architecture) installed at $($installedToolsets[0].FullName)."
+Write-Host "MSVC toolset $ToolsetVersion ($Architecture) installed at $($installedToolsets[0].FullName)."

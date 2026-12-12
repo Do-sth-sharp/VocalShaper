@@ -114,7 +114,7 @@ env:
   attestation: true
   cmake-version: '4.4.3'
   ninja-version: '1.13.2'
-  msvc-version: '19.52'
+  msvc-version: '14.52'
   clang-version: '20.1.8'
   gcc-version: '15.2'
   sha-length: 7
@@ -231,7 +231,7 @@ jobs:
     - name: Install MSVC Toolset
       if: matrix.compiler == 'MSVC'
       shell: pwsh
-      run: ./scripts/ci/setup/installMSVC.ps1 -CompilerVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
@@ -365,7 +365,7 @@ jobs:
     - name: Install MSVC Toolset
       if: matrix.compiler == 'MSVC'
       shell: pwsh
-      run: ./scripts/ci/setup/installMSVC.ps1 -CompilerVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
 
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
@@ -512,7 +512,7 @@ jobs:
 
     - name: Install MSVC Toolset
       shell: pwsh
-      run: ./scripts/ci/setup/installMSVC.ps1 -CompilerVersion '${{env.msvc-version}}' -Architecture 'x64'
+      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
 
     - name: Initialize MSVC Environment
       uses: ilammy/msvc-dev-cmd@v1
