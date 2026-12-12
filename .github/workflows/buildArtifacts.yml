@@ -116,7 +116,7 @@ env:
   ninja-version: '1.13.2'
   msvc-version: '14.52'
   clang-version: '23.1.7'
-  gcc-version: '15.3'
+  gcc-version: '15.2'
   sha-length: 7
   username: Do-sth-sharp
   vcpkg-exe: ${{ github.workspace }}/vcpkg/vcpkg
