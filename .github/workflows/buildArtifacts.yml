@@ -112,7 +112,7 @@ env:
   enable-linux-x64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-x64-llvm) || 'true'}}
   enable-linux-arm64-llvm: ${{contains(fromJSON('["workflow_dispatch","workflow_call"]'), github.event_name) && format('{0}', inputs.enable-linux-arm64-llvm) || 'true'}}
   attestation: true
-  cmake-version: 'latestrc'
+  cmake-version: '4.4.3'
   ninja-version: '1.13.2'
   clang-version: '20.1.8'
   gcc-version: '15.2'
