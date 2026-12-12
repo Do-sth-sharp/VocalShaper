@@ -95,6 +95,15 @@ $source.SetAttribute('key', 'GitHubPackages')
 $source.SetAttribute('value', $FeedUrl)
 [void]$packageSources.AppendChild($source)
 
+# Default push source.
+$config = $xml.CreateElement('config')
+[void]$configuration.AppendChild($config)
+
+$defaultPushSource = $xml.CreateElement('add')
+$defaultPushSource.SetAttribute('key', 'DefaultPushSource')
+$defaultPushSource.SetAttribute('value', $FeedUrl)
+[void]$config.AppendChild($defaultPushSource)
+
 # packageSourceCredentials.
 $credentials = $xml.CreateElement('packageSourceCredentials')
 [void]$configuration.AppendChild($credentials)
