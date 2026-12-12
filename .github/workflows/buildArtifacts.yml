@@ -8,43 +8,43 @@ on:
   workflow_dispatch:
     inputs:
       enable-windows-x64-msvc:
-        description: '启用 Windows x64 MSVC 构建和打包'
+        description: 'Enable Windows x64 MSVC build and packaging'
         type: boolean
         default: true
       enable-windows-arm64-msvc:
-        description: '启用 Windows ARM64 MSVC 构建和打包'
+        description: 'Enable Windows ARM64 MSVC build and packaging'
         type: boolean
         default: true
       enable-windows-x64-llvm:
-        description: '启用 Windows x64 Clang 构建和打包'
+        description: 'Enable Windows x64 Clang build and packaging'
         type: boolean
         default: true
       enable-windows-arm64-llvm:
-        description: '启用 Windows ARM64 Clang 构建和打包'
+        description: 'Enable Windows ARM64 Clang build and packaging'
         type: boolean
         default: true
       enable-macos-arm64-llvm:
-        description: '启用 macOS ARM64 Clang 构建和打包'
+        description: 'Enable macOS ARM64 Clang build and packaging'
         type: boolean
         default: true
       enable-macos-x64-llvm:
-        description: '启用 macOS x64 Clang 构建和打包'
+        description: 'Enable macOS x64 Clang build and packaging'
         type: boolean
         default: true
       enable-linux-x64-gcc:
-        description: '启用 Linux x64 GCC 构建和打包'
+        description: 'Enable Linux x64 GCC build and packaging'
         type: boolean
         default: true
       enable-linux-arm64-gcc:
-        description: '启用 Linux ARM64 GCC 构建和打包'
+        description: 'Enable Linux ARM64 GCC build and packaging'
         type: boolean
         default: true
       enable-linux-x64-llvm:
-        description: '启用 Linux x64 Clang 构建和打包'
+        description: 'Enable Linux x64 Clang build and packaging'
         type: boolean
         default: true
       enable-linux-arm64-llvm:
-        description: '启用 Linux ARM64 Clang 构建和打包'
+        description: 'Enable Linux ARM64 Clang build and packaging'
         type: boolean
         default: true
 
@@ -54,43 +54,43 @@ on:
         required: true
     inputs:
       enable-windows-x64-msvc:
-        description: '启用 Windows x64 MSVC 构建和打包'
+        description: 'Enable Windows x64 MSVC build and packaging'
         type: boolean
         default: true
       enable-windows-arm64-msvc:
-        description: '启用 Windows ARM64 MSVC 构建和打包'
+        description: 'Enable Windows ARM64 MSVC build and packaging'
         type: boolean
         default: true
       enable-windows-x64-llvm:
-        description: '启用 Windows x64 Clang 构建和打包'
+        description: 'Enable Windows x64 Clang build and packaging'
         type: boolean
         default: true
       enable-windows-arm64-llvm:
-        description: '启用 Windows ARM64 Clang 构建和打包'
+        description: 'Enable Windows ARM64 Clang build and packaging'
         type: boolean
         default: true
       enable-macos-arm64-llvm:
-        description: '启用 macOS ARM64 Clang 构建和打包'
+        description: 'Enable macOS ARM64 Clang build and packaging'
         type: boolean
         default: true
       enable-macos-x64-llvm:
-        description: '启用 macOS x64 Clang 构建和打包'
+        description: 'Enable macOS x64 Clang build and packaging'
         type: boolean
         default: true
       enable-linux-x64-gcc:
-        description: '启用 Linux x64 GCC 构建和打包'
+        description: 'Enable Linux x64 GCC build and packaging'
         type: boolean
         default: true
       enable-linux-arm64-gcc:
-        description: '启用 Linux ARM64 GCC 构建和打包'
+        description: 'Enable Linux ARM64 GCC build and packaging'
         type: boolean
         default: true
       enable-linux-x64-llvm:
-        description: '启用 Linux x64 Clang 构建和打包'
+        description: 'Enable Linux x64 Clang build and packaging'
         type: boolean
         default: true
       enable-linux-arm64-llvm:
-        description: '启用 Linux ARM64 Clang 构建和打包'
+        description: 'Enable Linux ARM64 Clang build and packaging'
         type: boolean
         default: true
 
