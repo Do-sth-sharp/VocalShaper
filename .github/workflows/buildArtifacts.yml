@@ -275,13 +275,11 @@ jobs:
     - name: Add NuGet Sources
       shell: pwsh
       run: |
-        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
         ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
-          -UseSystemNuGet:$useSystemNuGet
+          -Token "${{secrets.GH_PACKAGES_TOKEN}}"
+          -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Install Packages
       working-directory: ${{github.workspace}}
@@ -406,13 +404,11 @@ jobs:
     - name: Add NuGet Sources
       shell: pwsh
       run: |
-        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
         ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
-          -UseSystemNuGet:$useSystemNuGet
+          -Token "${{secrets.GH_PACKAGES_TOKEN}}"
+          -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}
@@ -518,10 +514,10 @@ jobs:
       shell: pwsh
       run: |
         ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
+          -Token "${{secrets.GH_PACKAGES_TOKEN}}"
+          -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}

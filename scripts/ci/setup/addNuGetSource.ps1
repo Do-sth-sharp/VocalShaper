@@ -1,9 +1,18 @@
 <#
 .SYNOPSIS
-    Configures the NuGet source required by the vcpkg binary cache on all platforms.
+    Configures the NuGet source required by the vcpkg binary cache.
 
-.PARAMETER VcpkgExe
-    The path to the vcpkg executable.
+.DESCRIPTION
+    Generates a dedicated NuGet.Config containing:
+        - GitHub Packages source
+        - Package source credentials
+        - API key
+
+    Configures VCPKG_BINARY_SOURCES to use the generated configuration
+    through vcpkg's nugetconfig binary source provider.
+
+    Does not invoke nuget.exe. This avoids depending on the NuGet
+    executable selected by vcpkg.
 
 .PARAMETER FeedUrl
     The NuGet feed URL.
@@ -12,71 +21,142 @@
     The username for the NuGet source.
 
 .PARAMETER Token
-    The API token used for authentication (stored in clear text).
+    The API token used for authentication.
 
-.PARAMETER UseSystemNuGet
-    If $true, uses the system-installed nuget (for Linux ARM64).
-    Otherwise, gets nuget.exe through vcpkg fetch nuget (for Windows, macOS, and Linux x64).
+.PARAMETER ConfigPath
+    The generated NuGet.Config path.
+    Defaults to RUNNER_TEMP on GitHub Actions.
+    Otherwise uses $HOME/.config/vcpkg/NuGet.Config.
 #>
+[CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$VcpkgExe,
-    [Parameter(Mandatory)][string]$FeedUrl,
-    [Parameter(Mandatory)][string]$Username,
-    [Parameter(Mandatory)][string]$Token,
-    [switch]$UseSystemNuGet
+    [Parameter(Mandatory)]
+    [ValidateNotNullOrEmpty()]
+    [string]$FeedUrl,
+
+    [Parameter(Mandatory)]
+    [ValidateNotNullOrEmpty()]
+    [string]$Username,
+
+    [Parameter(Mandatory)]
+    [ValidateNotNullOrEmpty()]
+    [string]$Token,
+
+    [string]$ConfigPath = $(
+        if ($env:RUNNER_TEMP) {
+            Join-Path $env:RUNNER_TEMP 'vcpkg-nuget/NuGet.Config'
+        } else {
+            Join-Path $HOME '.config/vcpkg/NuGet.Config'
+        }
+    )
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Invoke-NuGet {
-    param([string]$NuGetExe, [string[]]$Arguments)
+# Validate parameters.
+if ([string]::IsNullOrWhiteSpace($FeedUrl)) {
+    throw 'FeedUrl cannot be empty.'
+}
 
-    # Invoke directly on Windows; CIL assemblies on Linux/macOS require execution through mono.
-    if ($IsWindows) {
-        & $NuGetExe @Arguments
-    } else {
-        & mono $NuGetExe @Arguments
-    }
+if ([string]::IsNullOrWhiteSpace($Username)) {
+    throw 'Username cannot be empty.'
+}
+
+if ([string]::IsNullOrWhiteSpace($Token)) {
+    throw 'Token cannot be empty.'
+}
+
+# Normalize paths.
+$ConfigPath = [System.IO.Path]::GetFullPath($ConfigPath)
+$configDir = Split-Path -Parent $ConfigPath
+
+if (-not (Test-Path -LiteralPath $configDir)) {
+    New-Item -ItemType Directory -Path $configDir -Force |
+        Out-Null
+}
+
+# Create XML document.
+$xml = New-Object System.Xml.XmlDocument
+$xml.PreserveWhitespace = $false
+
+$declaration = $xml.CreateXmlDeclaration('1.0', 'utf-8', $null)
+[void]$xml.AppendChild($declaration)
+
+$configuration = $xml.CreateElement('configuration')
+[void]$xml.AppendChild($configuration)
+
+# packageSources.
+$packageSources = $xml.CreateElement('packageSources')
+[void]$configuration.AppendChild($packageSources)
+
+$source = $xml.CreateElement('add')
+$source.SetAttribute('key', 'GitHubPackages')
+$source.SetAttribute('value', $FeedUrl)
+[void]$packageSources.AppendChild($source)
+
+# packageSourceCredentials.
+$credentials = $xml.CreateElement('packageSourceCredentials')
+[void]$configuration.AppendChild($credentials)
+
+$githubPackages = $xml.CreateElement('GitHubPackages')
+[void]$credentials.AppendChild($githubPackages)
+
+$usernameElement = $xml.CreateElement('add')
+$usernameElement.SetAttribute('key', 'Username')
+$usernameElement.SetAttribute('value', $Username)
+[void]$githubPackages.AppendChild($usernameElement)
+
+$passwordElement = $xml.CreateElement('add')
+$passwordElement.SetAttribute('key', 'ClearTextPassword')
+$passwordElement.SetAttribute('value', $Token)
+[void]$githubPackages.AppendChild($passwordElement)
+
+# API keys.
+$apiKeys = $xml.CreateElement('apikeys')
+[void]$configuration.AppendChild($apiKeys)
+
+$apiKey = $xml.CreateElement('add')
+$apiKey.SetAttribute('key', $FeedUrl)
+$apiKey.SetAttribute('value', $Token)
+[void]$apiKeys.AppendChild($apiKey)
+
+# Save NuGet.Config.
+$settings = New-Object System.Xml.XmlWriterSettings
+$settings.Encoding = New-Object System.Text.UTF8Encoding($false)
+$settings.Indent = $true
+
+$writer = [System.Xml.XmlWriter]::Create($ConfigPath, $settings)
+
+try {
+    $xml.Save($writer)
+} finally {
+    $writer.Dispose()
+}
+
+# Restrict permissions because NuGet.Config contains a clear-text token.
+if (-not $IsWindows) {
+    & chmod 600 $ConfigPath
 
     if ($LASTEXITCODE -ne 0) {
-        throw "nuget exited with code $LASTEXITCODE"
+        Remove-Item -LiteralPath $ConfigPath -Force `
+            -ErrorAction SilentlyContinue
+
+        throw 'Failed to restrict NuGet.Config permissions.'
     }
 }
 
+# Configure vcpkg binary cache.
+$binarySources = "clear;nugetconfig,$ConfigPath,readwrite"
 
-# Get the nuget path.
-if ($UseSystemNuGet) {
-    # Prefer nuget.exe downloaded by installNuGet.ps1 and exported as SYSTEM_NUGET_EXE.
-    $nugetExe = $env:SYSTEM_NUGET_EXE
-    if (-not $nugetExe) {
-        $nugetExe = (Get-Command nuget -ErrorAction SilentlyContinue)?.Source
-    }
-    if (-not $nugetExe) { $nugetExe = "$HOME/.local/nuget" }
-    Write-Host "Using system nuget: $nugetExe"
-} else {
-    $nugetExe = (& $VcpkgExe fetch nuget 2>&1) | Select-Object -Last 1
-    Write-Host "Using vcpkg-fetched nuget: $nugetExe"
+$env:VCPKG_BINARY_SOURCES = $binarySources
+
+# Export to subsequent GitHub Actions steps.
+if ($env:GITHUB_ENV) {
+    "VCPKG_BINARY_SOURCES=$binarySources" |
+        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 }
 
-# Remove the existing source, ignoring errors when it does not exist.
-try {
-    Invoke-NuGet $nugetExe @('sources', 'remove', '-Name', 'GitHubPackages')
-} catch {
-    Write-Host "No existing source 'GitHubPackages' to remove, continuing..."
-}
-
-# Add the new source.
-Invoke-NuGet $nugetExe @(
-    'sources', 'add',
-    '-Source', $FeedUrl,
-    '-StorePasswordInClearText',
-    '-Name', 'GitHubPackages',
-    '-UserName', $Username,
-    '-Password', $Token
-)
-
-# Set the API key.
-Invoke-NuGet $nugetExe @('setapikey', $Token, '-Source', $FeedUrl)
-
-Write-Host "NuGet source 'GitHubPackages' configured successfully."
+Write-Host 'NuGet configuration generated successfully.'
+Write-Host "NuGet.Config: $ConfigPath"
+Write-Host 'VCPKG_BINARY_SOURCES configured successfully.'

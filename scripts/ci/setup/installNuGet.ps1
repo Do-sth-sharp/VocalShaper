@@ -1,59 +1,97 @@
 <#
 .SYNOPSIS
-    Downloads NuGet.exe, adds it to PATH for vcpkg on Linux/macOS, and writes the path to GITHUB_ENV.
+    Downloads NuGet.exe, adds it to PATH for vcpkg on Linux/macOS,
+    and exports its path to GITHUB_ENV.
 
 .DESCRIPTION
-    Downloads the latest NuGet.exe from the official address.
-    On Linux/macOS, saves the assembly as `nuget` without the .exe extension so vcpkg can
-    find it through PATH in VCPKG_FORCE_SYSTEM_BINARIES mode and invoke it through
-    mono (vcpkg automatically adds the mono prefix to the nuget executable it finds).
-    Also writes the path to $GITHUB_ENV as SYSTEM_NUGET_EXE for use by addNuGetSource.ps1.
+    Downloads the official NuGet command-line executable.
+
+    Windows:
+        Saves NuGet.exe as $HOME/.local/nuget.exe.
+
+    Linux/macOS:
+        Saves the CIL assembly as $HOME/.local/nuget without the .exe
+        extension, grants execute permission, and adds its directory
+        to GITHUB_PATH.
+
+    Exports SYSTEM_NUGET_EXE through GITHUB_ENV.
 
 .PARAMETER NuGetUrl
-    The download URL for NuGet.exe. Defaults to the official latest-release URL.
+    The official NuGet download URL.
 
 .PARAMETER Destination
-    The path where the NuGet assembly is saved.
-    Defaults to $HOME/.local/nuget (without the .exe extension) on Linux/macOS.
+    The destination path.
     Defaults to $HOME/.local/nuget.exe on Windows.
+    Defaults to $HOME/.local/nuget on Linux/macOS.
 #>
+[CmdletBinding()]
 param(
-    [string]$NuGetUrl    = 'https://dist.nuget.org/win-x86-commandline/latest/nuget.exe',
-    [string]$Destination = $(if ($IsWindows) { "$HOME/.local/nuget.exe" } else { "$HOME/.local/nuget" })
+    [string]$NuGetUrl = 'https://dist.nuget.org/win-x86-commandline/latest/nuget.exe',
+
+    [string]$Destination = $(
+        if ($IsWindows) {
+            "$HOME/.local/nuget.exe"
+        } else {
+            "$HOME/.local/nuget"
+        }
+    )
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Resolve destination.
+$Destination = [System.IO.Path]::GetFullPath($Destination)
 $destDir = Split-Path -Parent $Destination
-if (-not (Test-Path $destDir)) {
-    New-Item -ItemType Directory -Path $destDir | Out-Null
+
+if (-not (Test-Path -LiteralPath $destDir)) {
+    New-Item -ItemType Directory -Path $destDir -Force |
+        Out-Null
 }
 
-Write-Host ":: Downloading NuGet from $NuGetUrl..."
-& curl -sL $NuGetUrl -o $Destination
-Write-Host "   Saved to: $Destination"
+# Download NuGet.
+Write-Host "Downloading NuGet from: $NuGetUrl"
 
+& curl --fail --location --silent --show-error `
+    $NuGetUrl `
+    --output $Destination
+
+if ($LASTEXITCODE -ne 0) {
+    throw "NuGet download failed with exit code $LASTEXITCODE."
+}
+
+if (-not (Test-Path -LiteralPath $Destination)) {
+    throw "NuGet executable was not downloaded: $Destination"
+}
+
+if ((Get-Item -LiteralPath $Destination).Length -eq 0) {
+    throw "Downloaded NuGet executable is empty: $Destination"
+}
+
+# On Unix, NuGet is a CIL assembly executed through Mono by vcpkg.
 if (-not $IsWindows) {
-    # vcpkg automatically invokes the discovered nuget executable with mono in VCPKG_FORCE_SYSTEM_BINARIES mode.
-    # The file must be a CIL assembly (not a shell script), so save it without an extension and grant execute permission.
     & chmod +x $Destination
 
-    # Write the directory to GITHUB_PATH so subsequent steps include it in PATH.
-    $githubPath = $env:GITHUB_PATH
-    if ($githubPath) {
-        $destDir | Out-File -FilePath $githubPath -Encoding utf8 -Append
-        Write-Host ":: $destDir added to GITHUB_PATH"
-    } else {
-        $env:PATH = "${destDir}:$($env:PATH)"
-        Write-Host ":: $destDir added to current PATH"
+    if ($LASTEXITCODE -ne 0) {
+        throw "chmod failed with exit code $LASTEXITCODE."
     }
 }
 
-$githubEnv = $env:GITHUB_ENV
-if ($githubEnv) {
-    "SYSTEM_NUGET_EXE=$Destination" | Out-File -FilePath $githubEnv -Encoding utf8 -Append
-    Write-Host ":: SYSTEM_NUGET_EXE written to GITHUB_ENV"
-} else {
-    Write-Warning 'GITHUB_ENV is not set; skipping environment export.'
+# Add the executable directory to the current process PATH.
+$pathSeparator = [System.IO.Path]::PathSeparator
+$env:PATH = "$destDir$pathSeparator$env:PATH"
+
+# Add the executable directory to subsequent GitHub Actions steps.
+if ($env:GITHUB_PATH) {
+    $destDir |
+        Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 }
+
+# Export NuGet executable path.
+if ($env:GITHUB_ENV) {
+    "SYSTEM_NUGET_EXE=$Destination" |
+        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+}
+
+Write-Host "NuGet executable: $Destination"
+Write-Host "NuGet directory added to PATH: $destDir"
