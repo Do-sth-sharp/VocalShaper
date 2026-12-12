@@ -215,19 +215,116 @@ function Get-LLVMAsset {
         Select-Object -First 1
 
     if (-not $asset) {
-        $available = $assets.name -join "`n"
-        throw @"
-No matching LLVM package found.
-
-Platform: $Platform
-Architecture: $Arch
-
-Available archives:
-$available
-"@
+        Write-Warning "No official LLVM archive found for $Platform / $Arch."
+        return $null
     }
 
     return $asset
+}
+
+# ------------------------------------------------------------
+# System package manager fallback (macOS / Homebrew)
+# ------------------------------------------------------------
+
+function Get-HomebrewCommand {
+    $command = Get-Command brew -ErrorAction SilentlyContinue
+    if ($command) {
+        return $command.Source
+    }
+
+    $candidates = @(
+        "/opt/homebrew/bin/brew",
+        "/usr/local/bin/brew"
+    )
+
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) {
+            return $candidate
+        }
+    }
+
+    throw "Homebrew was not found. Install Homebrew before using the macOS fallback."
+}
+
+function Test-LLVMVersionRequest {
+    param(
+        [Parameter(Mandatory)]
+        [string]$InstalledVersion,
+
+        [Parameter(Mandatory)]
+        [string]$RequestedVersion
+    )
+
+    $requested = $RequestedVersion -replace '^llvmorg-', ''
+    $installed = $InstalledVersion.Trim()
+
+    if ($requested -eq "latest") {
+        return $true
+    }
+
+    if ($requested -notmatch '^\d+(\.\d+){0,2}$') {
+        throw "Invalid LLVM version request: $RequestedVersion"
+    }
+
+    return $installed -eq $requested -or
+        ($requested.Split('.').Count -lt 3 -and
+         $installed.StartsWith("$requested."))
+}
+
+function Install-LLVMViaHomebrew {
+    param(
+        [Parameter(Mandatory)]
+        [string]$ExpectedVersion
+    )
+
+    if ($InstallRoot) {
+        throw "InstallRoot cannot be used with the Homebrew fallback. Homebrew manages the installation prefix."
+    }
+
+    $brew = Get-HomebrewCommand
+
+    Write-Host "Falling back to Homebrew..."
+    Write-Host "Running: brew install llvm"
+
+    & $brew install llvm
+    if ($LASTEXITCODE -ne 0) {
+        throw "Homebrew failed to install LLVM (exit code $LASTEXITCODE)."
+    }
+
+    $versionOutput = & $brew list --versions llvm
+    if ($LASTEXITCODE -ne 0 -or -not $versionOutput) {
+        throw "Unable to determine the installed Homebrew LLVM version."
+    }
+
+    # Expected output: llvm 23.1.7
+    $versionParts = ($versionOutput | Select-Object -First 1).Trim() -split '\s+'
+    if ($versionParts.Count -lt 2) {
+        throw "Unexpected output from 'brew list --versions llvm': $versionOutput"
+    }
+
+    $installedVersion = $versionParts[-1]
+
+    if ($installedVersion -ne $ExpectedVersion) {
+        throw @"
+Homebrew installed LLVM $installedVersion, but the requested release is $ExpectedVersion.
+The fallback will not silently substitute a different LLVM version.
+"@
+    }
+
+    $prefixOutput = & $brew --prefix llvm
+    if ($LASTEXITCODE -ne 0 -or -not $prefixOutput) {
+        throw "Unable to determine the Homebrew LLVM installation prefix."
+    }
+
+    $llvmHome = ($prefixOutput | Select-Object -First 1).Trim()
+    $clang = Join-Path $llvmHome "bin/clang"
+    $clangxx = Join-Path $llvmHome "bin/clang++"
+
+    if (-not (Test-Path $clang) -or -not (Test-Path $clangxx)) {
+        throw "Homebrew LLVM installation is incomplete. Expected clang and clang++ under: $llvmHome/bin"
+    }
+
+    return $llvmHome
 }
 
 # ------------------------------------------------------------
@@ -358,6 +455,11 @@ function Set-LLVMEnvironment {
         }
 
         $profileFile = $PROFILE
+        $profileDirectory = Split-Path -Parent $profileFile
+
+        if (-not (Test-Path $profileDirectory)) {
+            New-Item -ItemType Directory -Force -Path $profileDirectory | Out-Null
+        }
 
         if (-not (Test-Path $profileFile)) {
             New-Item -ItemType File -Force -Path $profileFile | Out-Null
@@ -436,6 +538,7 @@ Write-Host "Architecture: $($platformInfo.Architecture)"
 
 $release = Get-LLVMRelease
 
+$releaseVersion = $release.tag_name -replace '^llvmorg-', ''
 Write-Host "LLVM version: $($release.tag_name)"
 
 $asset = Get-LLVMAsset `
@@ -443,24 +546,48 @@ $asset = Get-LLVMAsset `
     -Platform $platformInfo.OS `
     -Arch $platformInfo.Architecture
 
-Write-Host "Selected package: $($asset.name)"
+if ($asset) {
+    Write-Host "Selected package: $($asset.name)"
 
-if (-not $InstallRoot) {
-    $base = if ($IsWindows -or $env:OS -eq "Windows_NT") {
-        Join-Path $HOME ".local\opt"
-    }
-    else {
-        Join-Path $HOME ".local/opt"
+    if (-not $InstallRoot) {
+        $base = if ($platformInfo.OS -eq "Windows") {
+            Join-Path $HOME ".local\opt"
+        }
+        else {
+            Join-Path $HOME ".local/opt"
+        }
+
+        $InstallRoot = Join-Path $base "llvm-$releaseVersion"
     }
 
-    $InstallRoot = Join-Path $base "llvm-$($release.tag_name -replace '^llvmorg-', '')"
+    $InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
+
+    $llvmHome = Install-LLVMArchive `
+        -Asset $asset `
+        -Destination $InstallRoot
 }
+elseif ($platformInfo.OS -eq "macOS") {
+    # The official LLVM release has no macOS archive for this platform.
+    # Homebrew is the native macOS package-manager fallback.
+    if (-not (Test-LLVMVersionRequest `
+        -InstalledVersion $releaseVersion `
+        -RequestedVersion $Version)) {
+        throw "The selected GitHub release does not satisfy the requested LLVM version: $Version"
+    }
 
-$InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
+    $llvmHome = Install-LLVMViaHomebrew -ExpectedVersion $releaseVersion
+}
+else {
+    throw @"
+No matching official LLVM binary package is available.
 
-$llvmHome = Install-LLVMArchive `
-    -Asset $asset `
-    -Destination $InstallRoot
+Platform: $($platformInfo.OS)
+Architecture: $($platformInfo.Architecture)
+Version: $($release.tag_name)
+
+No system package-manager fallback is configured for this platform.
+"@
+}
 
 Set-LLVMEnvironment -LLVMHome $llvmHome
 
@@ -469,11 +596,11 @@ Set-GitHubActionsEnvironment -LLVMHome $llvmHome
 Write-Host ""
 Write-Host "LLVM installation completed." -ForegroundColor Green
 Write-Host "LLVM_HOME = $llvmHome"
-Write-Host "Version: $($release.tag_name)"
+Write-Host "Version: $releaseVersion"
 
 $clangPath = Join-Path $llvmHome "bin/clang"
 
-if ($IsWindows -or $env:OS -eq "Windows_NT") {
+if ($platformInfo.OS -eq "Windows") {
     $clangPath += ".exe"
 }
 
