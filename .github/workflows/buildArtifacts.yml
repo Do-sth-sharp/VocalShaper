@@ -280,6 +280,37 @@ jobs:
           -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
+    - name: Diagnose ARM64 Clang Toolchain
+      if: matrix.compiler == 'Clang' && runner.os == 'Linux' && matrix.arch == 'arm64'
+      shell: bash
+      run: |
+        echo "===== Architecture ====="
+        uname -m
+        dpkg --print-architecture
+    
+        echo "===== GCC ====="
+        gcc --version
+        gcc -dumpmachine
+        gcc -print-search-dirs
+    
+        echo "===== GCC Runtime ====="
+        for f in crtbeginS.o crt1.o Scrt1.o libgcc.a libgcc_s.so; do
+          echo "$f: $(gcc -print-file-name=$f)"
+        done
+    
+        echo "===== GCC Packages ====="
+        dpkg -l | grep -E 'gcc-15|libgcc|binutils' || true
+    
+        echo "===== Linker ====="
+        which ld
+        which aarch64-linux-gnu-ld
+        ls -l /usr/bin/aarch64-linux-gnu-ld*
+    
+        echo "===== Clang ====="
+        clang --version
+        clang -print-search-dirs
+        clang --target=aarch64-pc-linux-gnu -v -### -x c /dev/null -o /tmp/test
+
     - name: Install Packages
       working-directory: ${{github.workspace}}
       shell: pwsh
