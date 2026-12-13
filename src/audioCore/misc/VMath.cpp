@@ -101,7 +101,7 @@ static void gainRampNormal(float* dst, const float* src, float gainStart, float 
 
 #if VS_SIMD_ARM_NEON
 static void copyDataNeon(float* dst, const float* src, int length)
-	S_SIMD_TARGET_ARM_NEON {
+	VS_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
