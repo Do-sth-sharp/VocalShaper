@@ -1,7 +1,5 @@
 ﻿#include "Arena.h"
 
-#include <malloc.h>
-
 #define ARENA_FIRST_ALLOC_SIZE 64
 
 void arenaCreate(Arena* a) {
