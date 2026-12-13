@@ -62,11 +62,13 @@ git submodule update --init --recursive
 
 ### Linux (Clang-LLVM)
 #### Requirements:
-- alsa
-- freetype2
-- libcurl
-- webkit2gtk-4.0 / webkit2gtk-4.1
-- gtk+-x11-3.0
+
+- libasound2-dev
+- libfreetype-dev
+- libcurl4-openssl-dev
+- libfontconfig-dev
+- libgtk-3-dev
+- libwebkit2gtk-4.0-dev / libwebkit2gtk-4.1-dev
 - patchelf
 
 ## Compile
@@ -109,3 +111,14 @@ For example, to build a Windows x64 Debug version with MSVC:
 cmake --preset windows-x64-msvc-debug
 cmake --build --preset windows-x64-msvc-debug
 ```
+
+## Linux Requirements for Running the Application
+
+| Linux Distribution    | ALSA            | FreeType       | cURL (OpenSSL) | Fontconfig       | GTK 3           | WebKitGTK 4.1         |
+| --------------------- | --------------- | -------------- | -------------- | ---------------- | --------------- | --------------------- |
+| Ubuntu 26.04          | `libasound2t64` | `libfreetype6` | `libcurl4t64`  | `libfontconfig1` | `libgtk-3-0t64` | `libwebkit2gtk-4.1-0` |
+| Debian 13             | `libasound2t64` | `libfreetype6` | `libcurl4t64`  | `libfontconfig1` | `libgtk-3-0t64` | `libwebkit2gtk-4.1-0` |
+| Fedora 45             | `alsa-lib`      | `freetype`     | `libcurl`      | `fontconfig`     | `gtk3`          | `webkit2gtk4.1`       |
+| Arch Linux (Rolling)  | `alsa-lib`      | `freetype2`    | `curl`         | `fontconfig`     | `gtk3`          | `webkit2gtk-4.1`      |
+| openSUSE Tumbleweed   | `libasound2`    | `libfreetype6` | `libcurl4`     | `libfontconfig1` | `libgtk-3-0`    | `libwebkit2gtk-4_1-0` |
+| Linux Mint 22.x       | `libasound2t64` | `libfreetype6` | `libcurl4t64`  | `libfontconfig1` | `libgtk-3-0t64` | `libwebkit2gtk-4.1-0` |
