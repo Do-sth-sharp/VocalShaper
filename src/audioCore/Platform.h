@@ -1053,3 +1053,297 @@
 #endif
 
 /** @} */
+
+
+/** @name SIMD Target Attributes */
+/** @{ */
+
+/**
+ * Per-function instruction-set target attributes corresponding to the
+ * VS_SIMD_* feature-detection macros above.
+ *
+ * A target macro changes the compilation target of the annotated function;
+ * it does not perform runtime CPU detection. Callers must ensure that the
+ * executing CPU supports the required instruction set.
+ *
+ * Function-level target attributes are provided where the compiler and
+ * architecture have a supported, well-defined mechanism. Other combinations
+ * expand to nothing; use a separate translation unit and compiler options
+ * when function-level targeting is unavailable.
+ */
+
+#if defined(DOXYGEN)
+/**
+ * @def VS_SIMD_TARGET_SSE2
+ * @brief Applies the SSE2 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_SSE2
+/**
+ * @def VS_SIMD_TARGET_SSE3
+ * @brief Applies the SSE3 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_SSE3
+/**
+ * @def VS_SIMD_TARGET_SSSE3
+ * @brief Applies the SSSE3 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_SSSE3
+/**
+ * @def VS_SIMD_TARGET_SSE4_1
+ * @brief Applies the SSE4.1 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_SSE4_1
+/**
+ * @def VS_SIMD_TARGET_SSE4_2
+ * @brief Applies the SSE4.2 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_SSE4_2
+/**
+ * @def VS_SIMD_TARGET_AVX
+ * @brief Applies the AVX target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_AVX
+/**
+ * @def VS_SIMD_TARGET_AVX2
+ * @brief Applies the AVX2 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_AVX2
+/**
+ * @def VS_SIMD_TARGET_AVX512F
+ * @brief Applies the AVX-512F target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_AVX512F
+/**
+ * @def VS_SIMD_TARGET_FMA
+ * @brief Applies the FMA target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_FMA
+/**
+ * @def VS_SIMD_TARGET_AES
+ * @brief Applies the AES target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_AES
+/**
+ * @def VS_SIMD_TARGET_BMI
+ * @brief Applies the BMI1 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_BMI
+/**
+ * @def VS_SIMD_TARGET_BMI2
+ * @brief Applies the BMI2 target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_BMI2
+/**
+ * @def VS_SIMD_TARGET_POPCNT
+ * @brief Applies the POPCNT target to the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_POPCNT
+/**
+ * @def VS_SIMD_TARGET_ARM_NEON
+ * @brief Applies the ARM NEON target where function-level NEON targeting is supported; empty on AArch64 baseline targets.
+ */
+#define VS_SIMD_TARGET_ARM_NEON
+/**
+ * @def VS_SIMD_TARGET_ARM_SVE
+ * @brief Enables the ARM SVE target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_SVE
+/**
+ * @def VS_SIMD_TARGET_ARM_SME
+ * @brief Enables the ARM SME target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_SME
+/**
+ * @def VS_SIMD_TARGET_ARM_CRYPTO
+ * @brief Enables the ARM Crypto target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_CRYPTO
+/**
+ * @def VS_SIMD_TARGET_ARM_FP16
+ * @brief Enables the ARM FP16 vector arithmetic target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_FP16
+/**
+ * @def VS_SIMD_TARGET_ARM_DOTPROD
+ * @brief Enables the ARM dot-product target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_DOTPROD
+/**
+ * @def VS_SIMD_TARGET_ARM_BF16
+ * @brief Enables the ARM BF16 target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_BF16
+/**
+ * @def VS_SIMD_TARGET_ARM_I8MM
+ * @brief Enables the ARM integer matrix-multiply target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_I8MM
+/**
+ * @def VS_SIMD_TARGET_ARM_SVE2
+ * @brief Enables the ARM SVE2 target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_ARM_SVE2
+/**
+ * @def VS_SIMD_TARGET_RISCV_VECTOR
+ * @brief Enables the RISC-V Vector extension target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_RISCV_VECTOR
+/**
+ * @def VS_SIMD_TARGET_PPC_ALTIVEC
+ * @brief Enables the PowerPC AltiVec target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_PPC_ALTIVEC
+/**
+ * @def VS_SIMD_TARGET_PPC_VSX
+ * @brief Enables the PowerPC VSX target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_PPC_VSX
+/**
+ * @def VS_SIMD_TARGET_MIPS_MSA
+ * @brief Enables the MIPS MSA target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_MIPS_MSA
+/**
+ * @def VS_SIMD_TARGET_S390X_VX
+ * @brief Enables the s390x Vector Facility target for the annotated function when supported by the compiler.
+ */
+#define VS_SIMD_TARGET_S390X_VX
+/**
+ * @def VS_SIMD_TARGET_WASM_SIMD128
+ * @brief Identifies the WebAssembly SIMD128 target; currently empty because it is generally enabled at module compile time.
+ */
+#define VS_SIMD_TARGET_WASM_SIMD128
+
+#elif (defined(VS_CLANG) || defined(VS_GCC)) && \
+      (defined(VS_ARCH_X86_64) || defined(VS_ARCH_X86))
+
+#define VS_SIMD_TARGET_SSE2       __attribute__((target("sse2")))
+#define VS_SIMD_TARGET_SSE3       __attribute__((target("sse3")))
+#define VS_SIMD_TARGET_SSSE3      __attribute__((target("ssse3")))
+#define VS_SIMD_TARGET_SSE4_1     __attribute__((target("sse4.1")))
+#define VS_SIMD_TARGET_SSE4_2     __attribute__((target("sse4.2")))
+#define VS_SIMD_TARGET_AVX        __attribute__((target("avx")))
+#define VS_SIMD_TARGET_AVX2       __attribute__((target("avx2")))
+#define VS_SIMD_TARGET_AVX512F    __attribute__((target("avx512f")))
+#define VS_SIMD_TARGET_FMA        __attribute__((target("fma")))
+#define VS_SIMD_TARGET_AES        __attribute__((target("aes")))
+#define VS_SIMD_TARGET_BMI        __attribute__((target("bmi")))
+#define VS_SIMD_TARGET_BMI2       __attribute__((target("bmi2")))
+#define VS_SIMD_TARGET_POPCNT     __attribute__((target("popcnt")))
+
+#define VS_SIMD_TARGET_ARM_NEON
+#define VS_SIMD_TARGET_ARM_SVE
+#define VS_SIMD_TARGET_ARM_SME
+#define VS_SIMD_TARGET_ARM_CRYPTO
+#define VS_SIMD_TARGET_ARM_FP16
+#define VS_SIMD_TARGET_ARM_DOTPROD
+#define VS_SIMD_TARGET_ARM_BF16
+#define VS_SIMD_TARGET_ARM_I8MM
+#define VS_SIMD_TARGET_ARM_SVE2
+#define VS_SIMD_TARGET_RISCV_VECTOR
+#define VS_SIMD_TARGET_PPC_ALTIVEC
+#define VS_SIMD_TARGET_PPC_VSX
+#define VS_SIMD_TARGET_MIPS_MSA
+#define VS_SIMD_TARGET_S390X_VX
+#define VS_SIMD_TARGET_WASM_SIMD128
+
+#elif (defined(VS_CLANG) || defined(VS_GCC)) && defined(VS_ARCH_ARM64)
+
+/* NEON/Advanced SIMD is part of the AArch64 baseline. */
+#define VS_SIMD_TARGET_ARM_NEON
+#define VS_SIMD_TARGET_ARM_SVE       __attribute__((target("+sve")))
+#define VS_SIMD_TARGET_ARM_SME       __attribute__((target("+sme")))
+#define VS_SIMD_TARGET_ARM_CRYPTO    __attribute__((target("+crypto")))
+#define VS_SIMD_TARGET_ARM_FP16      __attribute__((target("+fullfp16")))
+#define VS_SIMD_TARGET_ARM_DOTPROD   __attribute__((target("+dotprod")))
+#define VS_SIMD_TARGET_ARM_BF16      __attribute__((target("+bf16")))
+#define VS_SIMD_TARGET_ARM_I8MM      __attribute__((target("+i8mm")))
+#define VS_SIMD_TARGET_ARM_SVE2      __attribute__((target("+sve2")))
+
+#define VS_SIMD_TARGET_SSE2
+#define VS_SIMD_TARGET_SSE3
+#define VS_SIMD_TARGET_SSSE3
+#define VS_SIMD_TARGET_SSE4_1
+#define VS_SIMD_TARGET_SSE4_2
+#define VS_SIMD_TARGET_AVX
+#define VS_SIMD_TARGET_AVX2
+#define VS_SIMD_TARGET_AVX512F
+#define VS_SIMD_TARGET_FMA
+#define VS_SIMD_TARGET_AES
+#define VS_SIMD_TARGET_BMI
+#define VS_SIMD_TARGET_BMI2
+#define VS_SIMD_TARGET_POPCNT
+#define VS_SIMD_TARGET_RISCV_VECTOR
+#define VS_SIMD_TARGET_PPC_ALTIVEC
+#define VS_SIMD_TARGET_PPC_VSX
+#define VS_SIMD_TARGET_MIPS_MSA
+#define VS_SIMD_TARGET_S390X_VX
+#define VS_SIMD_TARGET_WASM_SIMD128
+
+#elif (defined(VS_CLANG) || defined(VS_GCC)) && defined(VS_ARCH_ARM)
+
+#define VS_SIMD_TARGET_ARM_NEON __attribute__((target("fpu=neon")))
+#define VS_SIMD_TARGET_ARM_SVE
+#define VS_SIMD_TARGET_ARM_SME
+#define VS_SIMD_TARGET_ARM_CRYPTO
+#define VS_SIMD_TARGET_ARM_FP16
+#define VS_SIMD_TARGET_ARM_DOTPROD
+#define VS_SIMD_TARGET_ARM_BF16
+#define VS_SIMD_TARGET_ARM_I8MM
+#define VS_SIMD_TARGET_ARM_SVE2
+
+#define VS_SIMD_TARGET_SSE2
+#define VS_SIMD_TARGET_SSE3
+#define VS_SIMD_TARGET_SSSE3
+#define VS_SIMD_TARGET_SSE4_1
+#define VS_SIMD_TARGET_SSE4_2
+#define VS_SIMD_TARGET_AVX
+#define VS_SIMD_TARGET_AVX2
+#define VS_SIMD_TARGET_AVX512F
+#define VS_SIMD_TARGET_FMA
+#define VS_SIMD_TARGET_AES
+#define VS_SIMD_TARGET_BMI
+#define VS_SIMD_TARGET_BMI2
+#define VS_SIMD_TARGET_POPCNT
+#define VS_SIMD_TARGET_RISCV_VECTOR
+#define VS_SIMD_TARGET_PPC_ALTIVEC
+#define VS_SIMD_TARGET_PPC_VSX
+#define VS_SIMD_TARGET_MIPS_MSA
+#define VS_SIMD_TARGET_S390X_VX
+#define VS_SIMD_TARGET_WASM_SIMD128
+
+#else
+
+/* Unsupported compiler/architecture combinations: keep every macro usable. */
+#define VS_SIMD_TARGET_SSE2
+#define VS_SIMD_TARGET_SSE3
+#define VS_SIMD_TARGET_SSSE3
+#define VS_SIMD_TARGET_SSE4_1
+#define VS_SIMD_TARGET_SSE4_2
+#define VS_SIMD_TARGET_AVX
+#define VS_SIMD_TARGET_AVX2
+#define VS_SIMD_TARGET_AVX512F
+#define VS_SIMD_TARGET_FMA
+#define VS_SIMD_TARGET_AES
+#define VS_SIMD_TARGET_BMI
+#define VS_SIMD_TARGET_BMI2
+#define VS_SIMD_TARGET_POPCNT
+#define VS_SIMD_TARGET_ARM_NEON
+#define VS_SIMD_TARGET_ARM_SVE
+#define VS_SIMD_TARGET_ARM_SME
+#define VS_SIMD_TARGET_ARM_CRYPTO
+#define VS_SIMD_TARGET_ARM_FP16
+#define VS_SIMD_TARGET_ARM_DOTPROD
+#define VS_SIMD_TARGET_ARM_BF16
+#define VS_SIMD_TARGET_ARM_I8MM
+#define VS_SIMD_TARGET_ARM_SVE2
+#define VS_SIMD_TARGET_RISCV_VECTOR
+#define VS_SIMD_TARGET_PPC_ALTIVEC
+#define VS_SIMD_TARGET_PPC_VSX
+#define VS_SIMD_TARGET_MIPS_MSA
+#define VS_SIMD_TARGET_S390X_VX
+#define VS_SIMD_TARGET_WASM_SIMD128
+
+#endif
+
+/** @} */

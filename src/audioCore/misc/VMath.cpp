@@ -100,7 +100,8 @@ static void gainRampNormal(float* dst, const float* src, float gainStart, float 
 }
 
 #if VS_SIMD_ARM_NEON
-static void copyDataNeon(float* dst, const float* src, int length) {
+static void copyDataNeon(float* dst, const float* src, int length)
+	S_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -113,7 +114,8 @@ static void copyDataNeon(float* dst, const float* src, int length) {
 	copyDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void addDataNeon(float* dst, const float* src, int length) {
+static void addDataNeon(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -128,7 +130,8 @@ static void addDataNeon(float* dst, const float* src, int length) {
 	addDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void fillDataNeon(float* dst, float data, int length) {
+static void fillDataNeon(float* dst, float data, int length)
+	VS_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -141,7 +144,8 @@ static void fillDataNeon(float* dst, float data, int length) {
 	fillDataNormal(&(dst[clipMax]), data, length - clipMax);
 }
 
-static void averageDataNeon(float* dst, const float* src, int length) {
+static void averageDataNeon(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -157,7 +161,8 @@ static void averageDataNeon(float* dst, const float* src, int length) {
 	averageDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static float RMSNeon(const float* src, int length) {
+static float RMSNeon(const float* src, int length)
+	VS_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -178,7 +183,8 @@ static float RMSNeon(const float* src, int length) {
 	return std::sqrt(mean);
 }
 
-static float32x4_t vgatherq_f32(const float* src, int32x4_t index) {
+static float32x4_t vgatherq_f32(const float* src, int32x4_t index)
+	VS_SIMD_TARGET_ARM_NEON {
 	int32_t idx[4];
 	vst1q_s32(idx, index);
 
@@ -199,7 +205,8 @@ static float32x4_t vgatherq_f32(const float* src, int32x4_t index) {
 };
 
 static void resampleNeon(int start, float* dst, const float* src,
-						 int dstLength, int srcLength, double dstSampleRate, double srcSampleRate) {
+	int dstLength, int srcLength, double dstSampleRate, double srcSampleRate)
+	VS_SIMD_TARGET_ARM_NEON {
 	double ratio = srcSampleRate / dstSampleRate;
 
 	dstLength = std::min(dstLength, (int)(srcLength / ratio));
@@ -212,7 +219,7 @@ static void resampleNeon(int start, float* dst, const float* src,
 	float32x4_t zeroV = vdupq_n_f32(0.0f);
 	int32x4_t oneI = vdupq_n_s32(1);
 
-	float increaseList[4] = {0, 1, 2, 3};
+	float increaseList[4] = { 0, 1, 2, 3 };
 	float32x4_t increaseV = vld1q_f32(increaseList);
 
 	for (int i = start; i < clipMax; i += clipSize) {
@@ -243,7 +250,8 @@ static void resampleNeon(int start, float* dst, const float* src,
 	resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
 }
 
-static void gainNeon(float* dst, const float* src, float gain, int length) {
+static void gainNeon(float* dst, const float* src, float gain, int length)
+	VS_SIMD_TARGET_ARM_NEON {
 	int clipSize = sizeof(float32x4_t) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -258,7 +266,8 @@ static void gainNeon(float* dst, const float* src, float gain, int length) {
 	gainNormal(&(dst[clipMax]), &(src[clipMax]), gain, length - clipMax);
 }
 
-static void gainRampNeon(float* dst, const float* src, float gainStart, float gainEnd, int length) {
+static void gainRampNeon(float* dst, const float* src, float gainStart, float gainEnd, int length)
+	VS_SIMD_TARGET_ARM_NEON {
 	if (length <= 1) {
 		// Special case: use average gain to avoid division by zero
 		float gain = (gainStart + gainEnd) * 0.5f;
@@ -334,48 +343,53 @@ static void gainRampNeon(float* dst, const float* src, float gainStart, float ga
 #endif//VS_SIMD_ARM_NEON
 
 #if VS_SIMD_ARM_SME
-static void copyDataSME(float* dst, const float* src, int length) {
-	for (int i = 0; i < length; i += svcntsw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void copyDataSME(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_SME {
+for (int i = 0; i < length; i += svcntsw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data = svld1(pred, &(src[i]));
-		svst1(pred, &(dst[i]), data);
-	}
+	svfloat32_t data = svld1(pred, &(src[i]));
+	svst1(pred, &(dst[i]), data);
+}
 }
 
-static void addDataSME(float* dst, const float* src, int length) {
-	for (int i = 0; i < length; i += svcntsw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void addDataSME(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_SME {
+for (int i = 0; i < length; i += svcntsw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data0 = svld1(pred, &(dst[i]));
-		svfloat32_t data1 = svld1(pred, &(src[i]));
-		svfloat32_t result = svadd_f32_m(pred, data0, data1);
-		svst1(pred, &(dst[i]), result);
-	}
+	svfloat32_t data0 = svld1(pred, &(dst[i]));
+	svfloat32_t data1 = svld1(pred, &(src[i]));
+	svfloat32_t result = svadd_f32_m(pred, data0, data1);
+	svst1(pred, &(dst[i]), result);
+}
 }
 
-static void fillDataSME(float* dst, float data, int length) {
-	svfloat32_t dataV = svdup_f32(data);
-	for (int i = 0; i < length; i += svcntsw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void fillDataSME(float* dst, float data, int length)
+	VS_SIMD_TARGET_ARM_SME {
+svfloat32_t dataV = svdup_f32(data);
+for (int i = 0; i < length; i += svcntsw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svst1(pred, &(dst[i]), dataV);
-	}
+	svst1(pred, &(dst[i]), dataV);
+}
 }
 
-static void averageDataSME(float* dst, const float* src, int length) {
-	for (int i = 0; i < length; i += svcntsw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void averageDataSME(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_SME {
+for (int i = 0; i < length; i += svcntsw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data0 = svld1(pred, &(dst[i]));
-		svfloat32_t data1 = svld1(pred, &(src[i]));
-		svfloat32_t sum = svadd_f32_m(pred, data0, data1);
-		svfloat32_t result = svmul_n_f32_m(pred, sum, 0.5f);
-		svst1(pred, &(dst[i]), result);
-	}
+	svfloat32_t data0 = svld1(pred, &(dst[i]));
+	svfloat32_t data1 = svld1(pred, &(src[i]));
+	svfloat32_t sum = svadd_f32_m(pred, data0, data1);
+	svfloat32_t result = svmul_n_f32_m(pred, sum, 0.5f);
+	svst1(pred, &(dst[i]), result);
+}
 }
 
-static float RMSSME(const float* src, int length) __arm_streaming __arm_inout("za") {
+static float RMSSME(const float* src, int length)
+	VS_SIMD_TARGET_ARM_SME  __arm_streaming __arm_inout("za") {
 	if (length <= 0) { return 0.0f; }
 
 	svzero_za();
@@ -383,7 +397,7 @@ static float RMSSME(const float* src, int length) __arm_streaming __arm_inout("z
 
 	for (int i = 0; i < length; i += svcntsw()) {
 		svbool_t pred = svwhilelt_b32(i, length);
-		
+
 		svfloat32_t data = svld1(pred, &(src[i]));
 		svfloat32_t dataSq = svmul_f32_m(pred, data, data);
 		// One-hot row vector maps accumulation to ZA row 0, producing a matrix-backed vector sum.
@@ -398,7 +412,8 @@ static float RMSSME(const float* src, int length) __arm_streaming __arm_inout("z
 }
 
 static void resampleSME(int start, float* dst, const float* src,
-						int dstLength, int srcLength, double dstSampleRate, double srcSampleRate) {
+	int dstLength, int srcLength, double dstSampleRate, double srcSampleRate)
+		VS_SIMD_TARGET_ARM_SME {
 	double ratio = srcSampleRate / dstSampleRate;
 
 	dstLength = std::min(dstLength, (int)(srcLength / ratio));
@@ -433,17 +448,19 @@ static void resampleSME(int start, float* dst, const float* src,
 	}
 }
 
-static void gainSME(float* dst, const float* src, float gain, int length) {
-	svfloat32_t gainV = svdup_f32(gain);
-	for (int i = 0; i < length; i += svcntsw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
-		svfloat32_t data = svld1(pred, &(src[i]));
-		svfloat32_t result = svmul_f32_m(pred, data, gainV);
-		svst1(pred, &(dst[i]), result);
-	}
+static void gainSME(float* dst, const float* src, float gain, int length)
+	VS_SIMD_TARGET_ARM_SME {
+svfloat32_t gainV = svdup_f32(gain);
+for (int i = 0; i < length; i += svcntsw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
+	svfloat32_t data = svld1(pred, &(src[i]));
+	svfloat32_t result = svmul_f32_m(pred, data, gainV);
+	svst1(pred, &(dst[i]), result);
+}
 }
 
-static void gainRampSME(float* dst, const float* src, float gainStart, float gainEnd, int length) {
+static void gainRampSME(float* dst, const float* src, float gainStart, float gainEnd, int length)
+	VS_SIMD_TARGET_ARM_SME {
 	if (length <= 1) {
 		float gain = (gainStart + gainEnd) * 0.5f;
 		for (int i = 0; i < length; i++) {
@@ -509,65 +526,71 @@ static void gainRampSME(float* dst, const float* src, float gainStart, float gai
 #endif//VS_SIMD_ARM_SME
 
 #if VS_SIMD_ARM_SVE
-static void copyDataSVE(float* dst, const float* src, int length) {
-	for (int i = 0; i < length; i += svcntw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void copyDataSVE(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_SVE {
+for (int i = 0; i < length; i += svcntw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data = svld1(pred, &(src[i]));
-		svst1(pred, &(dst[i]), data);
-	}
+	svfloat32_t data = svld1(pred, &(src[i]));
+	svst1(pred, &(dst[i]), data);
+}
 }
 
-static void addDataSVE(float* dst, const float* src, int length) {
-	for (int i = 0; i < length; i += svcntw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void addDataSVE(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_SVE {
+for (int i = 0; i < length; i += svcntw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data0 = svld1(pred, &(dst[i]));
-		svfloat32_t data1 = svld1(pred, &(src[i]));
-		svfloat32_t result = svadd_f32_m(pred, data0, data1);
-		svst1(pred, &(dst[i]), result);
-	}
+	svfloat32_t data0 = svld1(pred, &(dst[i]));
+	svfloat32_t data1 = svld1(pred, &(src[i]));
+	svfloat32_t result = svadd_f32_m(pred, data0, data1);
+	svst1(pred, &(dst[i]), result);
+}
 }
 
-static void fillDataSVE(float* dst, float data, int length) {
-	svfloat32_t dataV = svdup_f32(data);
-	for (int i = 0; i < length; i += svcntw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void fillDataSVE(float* dst, float data, int length)
+	VS_SIMD_TARGET_ARM_SVE {
+svfloat32_t dataV = svdup_f32(data);
+for (int i = 0; i < length; i += svcntw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svst1(pred, &(dst[i]), dataV);
-	}
+	svst1(pred, &(dst[i]), dataV);
+}
 }
 
-static void averageDataSVE(float* dst, const float* src, int length) {
-	for (int i = 0; i < length; i += svcntw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void averageDataSVE(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_ARM_SVE {
+for (int i = 0; i < length; i += svcntw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data0 = svld1(pred, &(dst[i]));
-		svfloat32_t data1 = svld1(pred, &(src[i]));
-		svfloat32_t sum = svadd_f32_m(pred, data0, data1);
-		svfloat32_t result = svmul_n_f32_m(pred, sum, 0.5f);
-		svst1(pred, &(dst[i]), result);
-	}
+	svfloat32_t data0 = svld1(pred, &(dst[i]));
+	svfloat32_t data1 = svld1(pred, &(src[i]));
+	svfloat32_t sum = svadd_f32_m(pred, data0, data1);
+	svfloat32_t result = svmul_n_f32_m(pred, sum, 0.5f);
+	svst1(pred, &(dst[i]), result);
+}
 }
 
-static float RMSSVE(const float* src, int length) {
-	svfloat32_t sumV = svdup_n_f32(0.0f);
-	for (int i = 0; i < length; i += svcntw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static float RMSSVE(const float* src, int length)
+	VS_SIMD_TARGET_ARM_SVE {
+svfloat32_t sumV = svdup_n_f32(0.0f);
+for (int i = 0; i < length; i += svcntw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data = svld1(pred, &(src[i]));
-		svfloat32_t dataSq = svmul_f32_m(pred, data, data);
+	svfloat32_t data = svld1(pred, &(src[i]));
+	svfloat32_t dataSq = svmul_f32_m(pred, data, data);
 
-		sumV = svadd_f32_m(pred, sumV, dataSq);
-	}
-	float sum = svaddv_f32(svptrue_b32(), sumV);
+	sumV = svadd_f32_m(pred, sumV, dataSq);
+}
+float sum = svaddv_f32(svptrue_b32(), sumV);
 
-	float mean = sum / length;
-	return std::sqrt(mean);
+float mean = sum / length;
+return std::sqrt(mean);
 }
 
 static void resampleSVE(int start, float* dst, const float* src,
-						int dstLength, int srcLength, double dstSampleRate, double srcSampleRate) {
+	int dstLength, int srcLength, double dstSampleRate, double srcSampleRate)
+		VS_SIMD_TARGET_ARM_SVE {
 	double ratio = srcSampleRate / dstSampleRate;
 
 	dstLength = std::min(dstLength, (int)(srcLength / ratio));
@@ -604,18 +627,20 @@ static void resampleSVE(int start, float* dst, const float* src,
 	}
 }
 
-static void gainSVE(float* dst, const float* src, float gain, int length) {
-	svfloat32_t gainV = svdup_f32(gain);
-	for (int i = 0; i < length; i += svcntw()) {
-		svbool_t pred = svwhilelt_b32(i, length);
+static void gainSVE(float* dst, const float* src, float gain, int length)
+	VS_SIMD_TARGET_ARM_SVE {
+svfloat32_t gainV = svdup_f32(gain);
+for (int i = 0; i < length; i += svcntw()) {
+	svbool_t pred = svwhilelt_b32(i, length);
 
-		svfloat32_t data = svld1(pred, &(src[i]));
-		svfloat32_t result = svmul_f32_m(pred, data, gainV);
-		svst1(pred, &(dst[i]), result);
-	}
+	svfloat32_t data = svld1(pred, &(src[i]));
+	svfloat32_t result = svmul_f32_m(pred, data, gainV);
+	svst1(pred, &(dst[i]), result);
+}
 }
 
-static void gainRampSVE(float* dst, const float* src, float gainStart, float gainEnd, int length) {
+static void gainRampSVE(float* dst, const float* src, float gainStart, float gainEnd, int length)
+	VS_SIMD_TARGET_ARM_SVE {
 	if (length <= 1) {
 		// Special case: use average gain to avoid division by zero
 		float gain = (gainStart + gainEnd) * 0.5f;
@@ -683,7 +708,8 @@ static void gainRampSVE(float* dst, const float* src, float gainStart, float gai
 #endif//VS_SIMD_ARM_SVE
 
 #if VS_SIMD_SSE3
-static void copyDataSSE3(float* dst, const float* src, int length) {
+static void copyDataSSE3(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_SSE3 {
 	int clipSize = sizeof(__m128) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -696,7 +722,8 @@ static void copyDataSSE3(float* dst, const float* src, int length) {
 	copyDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void addDataSSE3(float* dst, const float* src, int length) {
+static void addDataSSE3(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_SSE3 {
 	int clipSize = sizeof(__m128) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -711,7 +738,8 @@ static void addDataSSE3(float* dst, const float* src, int length) {
 	addDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void fillDataSSE3(float* dst, float data, int length) {
+static void fillDataSSE3(float* dst, float data, int length)
+	VS_SIMD_TARGET_SSE3 {
 	int clipSize = sizeof(__m128) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -724,7 +752,8 @@ static void fillDataSSE3(float* dst, float data, int length) {
 	fillDataNormal(&(dst[clipMax]), data, length - clipMax);
 }
 
-static void averageDataSSE3(float* dst, const float* src, int length) {
+static void averageDataSSE3(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_SSE3 {
 	int clipSize = sizeof(__m128) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -741,13 +770,15 @@ static void averageDataSSE3(float* dst, const float* src, int length) {
 	averageDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static float _mm_sum(__m128 v) {
+static float _mm_sum(__m128 v)
+	VS_SIMD_TARGET_SSE3 {
 	__m128 shuf = _mm_hadd_ps(v, v);// [a+b, c+d, a+b, c+d]
 	shuf = _mm_hadd_ps(shuf, shuf); // [(a+b)+(c+d), ...]
 	return _mm_cvtss_f32(shuf);
 }
 
-static float RMSSSE3(const float* src, int length) {
+static float RMSSSE3(const float* src, int length)
+	VS_SIMD_TARGET_SSE3 {
 	int clipSize = sizeof(__m128) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -769,7 +800,8 @@ static float RMSSSE3(const float* src, int length) {
 }
 
 #if !VS_SIMD_AVX2
-static __m128 _mm_i32gather_ps_impl(const float* base_addr, __m128i indices, int scale) {
+static __m128 _mm_i32gather_ps_impl(const float* base_addr, __m128i indices, int scale)
+	VS_SIMD_TARGET_SSE3 {
 	alignas(16) int idx[4];
 	_mm_store_si128((__m128i*)idx, indices);
 
@@ -786,58 +818,60 @@ static __m128 _mm_i32gather_ps_impl(const float* base_addr, __m128i indices, int
 #endif//VS_SIMD_AVX2
 
 static void resampleSSE3(int start, float* dst, const float* src,
-						 int dstLength, int srcLength, double dstSampleRate, double srcSampleRate) {
-	double ratio = srcSampleRate / dstSampleRate;
+	int dstLength, int srcLength, double dstSampleRate, double srcSampleRate)
+		VS_SIMD_TARGET_SSE3 {
+		double ratio = srcSampleRate / dstSampleRate;
 
-	dstLength = std::min(dstLength, (int)(srcLength / ratio));
+		dstLength = std::min(dstLength, (int)(srcLength / ratio));
 
-	int clipSize = sizeof(__m128) / sizeof(float);
-	int clipNum = (dstLength - start) / clipSize;
-	int clipMax = start + clipNum * clipSize;
+		int clipSize = sizeof(__m128) / sizeof(float);
+		int clipNum = (dstLength - start) / clipSize;
+		int clipMax = start + clipNum * clipSize;
 
-	__m128 oneV = _mm_set1_ps(1.0f);
-	__m128 zeroV = _mm_set1_ps(0.0f);
-#if VS_MSVC
-	_MM_ALIGN16 float increaseList[4] = {0, 1, 2, 3};
-	__m128 increaseV = _mm_load_ps(increaseList);
-#else
-	float increaseList[4] = {0, 1, 2, 3};
-	__m128 increaseV = _mm_loadu_ps(increaseList);
-#endif
-	__m128 ratioV = _mm_set1_ps(ratio);
-	for (int i = start; i < clipMax; i += clipSize) {
-		__m128 baseIndex = _mm_set1_ps((float)i);
-		__m128 index = _mm_add_ps(baseIndex, increaseV);
+		__m128 oneV = _mm_set1_ps(1.0f);
+		__m128 zeroV = _mm_set1_ps(0.0f);
+	#if VS_MSVC
+		_MM_ALIGN16 float increaseList[4] = { 0, 1, 2, 3 };
+		__m128 increaseV = _mm_load_ps(increaseList);
+	#else
+		float increaseList[4] = { 0, 1, 2, 3 };
+		__m128 increaseV = _mm_loadu_ps(increaseList);
+	#endif
+		__m128 ratioV = _mm_set1_ps(ratio);
+		for (int i = start; i < clipMax; i += clipSize) {
+			__m128 baseIndex = _mm_set1_ps((float)i);
+			__m128 index = _mm_add_ps(baseIndex, increaseV);
 
-		__m128 srcIndex = _mm_mul_ps(index, ratioV);
-		__m128 srcIndexLeft = _mm_floor_ps(srcIndex);
-		__m128 srcIndexRight = _mm_ceil_ps(srcIndex);
-		__m128 srcPer = _mm_sub_ps(srcIndex, srcIndexLeft);
+			__m128 srcIndex = _mm_mul_ps(index, ratioV);
+			__m128 srcIndexLeft = _mm_floor_ps(srcIndex);
+			__m128 srcIndexRight = _mm_ceil_ps(srcIndex);
+			__m128 srcPer = _mm_sub_ps(srcIndex, srcIndexLeft);
 
-		__m128i srcIndexLeftI = _mm_cvtps_epi32(srcIndexLeft);
-		__m128i srcIndexRightI = _mm_cvtps_epi32(srcIndexRight);
+			__m128i srcIndexLeftI = _mm_cvtps_epi32(srcIndexLeft);
+			__m128i srcIndexRightI = _mm_cvtps_epi32(srcIndexRight);
 
-#if VS_SIMD_AVX2
-		__m128 srcLeftValues = _mm_i32gather_ps(src, srcIndexLeftI, sizeof(float));
-		__m128 srcRightValues = _mm_i32gather_ps(src, srcIndexRightI, sizeof(float));
-#else //VS_SIMD_AVX2
-		__m128 srcLeftValues = _mm_i32gather_ps_impl(src, srcIndexLeftI, sizeof(float));
-		__m128 srcRightValues = _mm_i32gather_ps_impl(src, srcIndexRightI, sizeof(float));
-#endif//VS_SIMD_AVX2
+	#if VS_SIMD_AVX2
+			__m128 srcLeftValues = _mm_i32gather_ps(src, srcIndexLeftI, sizeof(float));
+			__m128 srcRightValues = _mm_i32gather_ps(src, srcIndexRightI, sizeof(float));
+	#else //VS_SIMD_AVX2
+			__m128 srcLeftValues = _mm_i32gather_ps_impl(src, srcIndexLeftI, sizeof(float));
+			__m128 srcRightValues = _mm_i32gather_ps_impl(src, srcIndexRightI, sizeof(float));
+	#endif//VS_SIMD_AVX2
 
-		__m128 rLeft = _mm_sub_ps(oneV, srcPer);
-		__m128 rRight = _mm_sub_ps(srcPer, zeroV);
-		__m128 dstLeftValues = _mm_mul_ps(srcLeftValues, rLeft);
-		__m128 dstRightValues = _mm_mul_ps(srcRightValues, rRight);
-		__m128 result = _mm_add_ps(dstLeftValues, dstRightValues);
+			__m128 rLeft = _mm_sub_ps(oneV, srcPer);
+			__m128 rRight = _mm_sub_ps(srcPer, zeroV);
+			__m128 dstLeftValues = _mm_mul_ps(srcLeftValues, rLeft);
+			__m128 dstRightValues = _mm_mul_ps(srcRightValues, rRight);
+			__m128 result = _mm_add_ps(dstLeftValues, dstRightValues);
 
-		_mm_storeu_ps(&(dst[i]), result);
-	}
+			_mm_storeu_ps(&(dst[i]), result);
+		}
 
-	resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
+		resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
 }
 
-static void gainSSE3(float* dst, const float* src, float gain, int length) {
+static void gainSSE3(float* dst, const float* src, float gain, int length)
+	VS_SIMD_TARGET_SSE3 {
 	int clipSize = sizeof(__m128) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -852,7 +886,8 @@ static void gainSSE3(float* dst, const float* src, float gain, int length) {
 	gainNormal(&(dst[clipMax]), &(src[clipMax]), gain, length - clipMax);
 }
 
-static void gainRampSSE3(float* dst, const float* src, float gainStart, float gainEnd, int length) {
+static void gainRampSSE3(float* dst, const float* src, float gainStart, float gainEnd, int length)
+	VS_SIMD_TARGET_SSE3 {
 	if (length <= 1) {
 		// Special case: use average gain to avoid division by zero
 		float gain = (gainStart + gainEnd) * 0.5f;
@@ -933,7 +968,8 @@ static void gainRampSSE3(float* dst, const float* src, float gainStart, float ga
 #endif//VS_SIMD_SSE3
 
 #if VS_SIMD_AVX2
-static void copyDataAVX2(float* dst, const float* src, int length) {
+static void copyDataAVX2(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_AVX2 {
 	int clipSize = sizeof(__m256) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -946,7 +982,8 @@ static void copyDataAVX2(float* dst, const float* src, int length) {
 	copyDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void addDataAVX2(float* dst, const float* src, int length) {
+static void addDataAVX2(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_AVX2 {
 	int clipSize = sizeof(__m256) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -961,7 +998,8 @@ static void addDataAVX2(float* dst, const float* src, int length) {
 	addDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void fillDataAVX2(float* dst, float data, int length) {
+static void fillDataAVX2(float* dst, float data, int length)
+	VS_SIMD_TARGET_AVX2 {
 	int clipSize = sizeof(__m256) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -974,7 +1012,8 @@ static void fillDataAVX2(float* dst, float data, int length) {
 	fillDataNormal(&(dst[clipMax]), data, length - clipMax);
 }
 
-static void averageDataAVX2(float* dst, const float* src, int length) {
+static void averageDataAVX2(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_AVX2 {
 	int clipSize = sizeof(__m256) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -991,7 +1030,8 @@ static void averageDataAVX2(float* dst, const float* src, int length) {
 	averageDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static float _mm256_sum(__m256 v) {
+static float _mm256_sum(__m256 v)
+	VS_SIMD_TARGET_AVX2 {
 	__m128 low = _mm256_castps256_ps128(v);
 	__m128 high = _mm256_extractf128_ps(v, 1);
 
@@ -999,7 +1039,8 @@ static float _mm256_sum(__m256 v) {
 	return _mm_sum(sum128);
 }
 
-static float RMSAVX2(const float* src, int length) {
+static float RMSAVX2(const float* src, int length)
+	VS_SIMD_TARGET_AVX2 {
 	int clipSize = sizeof(__m256) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1021,47 +1062,49 @@ static float RMSAVX2(const float* src, int length) {
 }
 
 static void resampleAVX2(int start, float* dst, const float* src,
-						 int dstLength, int srcLength, double dstSampleRate, double srcSampleRate) {
-	double ratio = srcSampleRate / dstSampleRate;
+	int dstLength, int srcLength, double dstSampleRate, double srcSampleRate)
+		VS_SIMD_TARGET_AVX2 {
+		double ratio = srcSampleRate / dstSampleRate;
 
-	dstLength = std::min(dstLength, (int)(srcLength / ratio));
+		dstLength = std::min(dstLength, (int)(srcLength / ratio));
 
-	int clipSize = sizeof(__m256) / sizeof(float);
-	int clipNum = (dstLength - start) / clipSize;
-	int clipMax = start + clipNum * clipSize;
+		int clipSize = sizeof(__m256) / sizeof(float);
+		int clipNum = (dstLength - start) / clipSize;
+		int clipMax = start + clipNum * clipSize;
 
-	__m256 oneV = _mm256_set1_ps(1.0f);
-	__m256 zeroV = _mm256_set1_ps(0.0f);
-	float increaseList[8] = {0, 1, 2, 3, 4, 5, 6, 7};
-	__m256 increaseV = _mm256_loadu_ps(increaseList);
-	__m256 ratioV = _mm256_set1_ps(ratio);
-	for (int i = start; i < clipMax; i += clipSize) {
-		__m256 baseIndex = _mm256_set1_ps((float)i);
-		__m256 index = _mm256_add_ps(baseIndex, increaseV);
+		__m256 oneV = _mm256_set1_ps(1.0f);
+		__m256 zeroV = _mm256_set1_ps(0.0f);
+		float increaseList[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+		__m256 increaseV = _mm256_loadu_ps(increaseList);
+		__m256 ratioV = _mm256_set1_ps(ratio);
+		for (int i = start; i < clipMax; i += clipSize) {
+			__m256 baseIndex = _mm256_set1_ps((float)i);
+			__m256 index = _mm256_add_ps(baseIndex, increaseV);
 
-		__m256 srcIndex = _mm256_mul_ps(index, ratioV);
-		__m256 srcIndexLeft = _mm256_floor_ps(srcIndex);
-		__m256 srcIndexRight = _mm256_ceil_ps(srcIndex);
-		__m256 srcPer = _mm256_sub_ps(srcIndex, srcIndexLeft);
+			__m256 srcIndex = _mm256_mul_ps(index, ratioV);
+			__m256 srcIndexLeft = _mm256_floor_ps(srcIndex);
+			__m256 srcIndexRight = _mm256_ceil_ps(srcIndex);
+			__m256 srcPer = _mm256_sub_ps(srcIndex, srcIndexLeft);
 
-		__m256i srcIndexLeftI = _mm256_cvtps_epi32(srcIndexLeft);
-		__m256i srcIndexRightI = _mm256_cvtps_epi32(srcIndexRight);
+			__m256i srcIndexLeftI = _mm256_cvtps_epi32(srcIndexLeft);
+			__m256i srcIndexRightI = _mm256_cvtps_epi32(srcIndexRight);
 
-		__m256 srcLeftValues = _mm256_i32gather_ps(src, srcIndexLeftI, sizeof(float));
-		__m256 srcRightValues = _mm256_i32gather_ps(src, srcIndexRightI, sizeof(float));
-		__m256 rLeft = _mm256_sub_ps(oneV, srcPer);
-		__m256 rRight = _mm256_sub_ps(srcPer, zeroV);
-		__m256 dstLeftValues = _mm256_mul_ps(srcLeftValues, rLeft);
-		__m256 dstRightValues = _mm256_mul_ps(srcRightValues, rRight);
-		__m256 result = _mm256_add_ps(dstLeftValues, dstRightValues);
+			__m256 srcLeftValues = _mm256_i32gather_ps(src, srcIndexLeftI, sizeof(float));
+			__m256 srcRightValues = _mm256_i32gather_ps(src, srcIndexRightI, sizeof(float));
+			__m256 rLeft = _mm256_sub_ps(oneV, srcPer);
+			__m256 rRight = _mm256_sub_ps(srcPer, zeroV);
+			__m256 dstLeftValues = _mm256_mul_ps(srcLeftValues, rLeft);
+			__m256 dstRightValues = _mm256_mul_ps(srcRightValues, rRight);
+			__m256 result = _mm256_add_ps(dstLeftValues, dstRightValues);
 
-		_mm256_storeu_ps(&(dst[i]), result);
-	}
+			_mm256_storeu_ps(&(dst[i]), result);
+		}
 
-	resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
+		resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
 }
 
-static void gainAVX2(float* dst, const float* src, float gain, int length) {
+static void gainAVX2(float* dst, const float* src, float gain, int length)
+	VS_SIMD_TARGET_AVX2 {
 	int clipSize = sizeof(__m256) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1076,7 +1119,8 @@ static void gainAVX2(float* dst, const float* src, float gain, int length) {
 	gainNormal(&(dst[clipMax]), &(src[clipMax]), gain, length - clipMax);
 }
 
-static void gainRampAVX2(float* dst, const float* src, float gainStart, float gainEnd, int length) {
+static void gainRampAVX2(float* dst, const float* src, float gainStart, float gainEnd, int length)
+	VS_SIMD_TARGET_AVX2 {
 	if (length <= 1) {
 		// Special case: use average gain to avoid division by zero
 		float gain = (gainStart + gainEnd) * 0.5f;
@@ -1152,7 +1196,8 @@ static void gainRampAVX2(float* dst, const float* src, float gainStart, float ga
 #endif//VS_SIMD_AVX2
 
 #if VS_SIMD_AVX512F
-static void copyDataAVX512(float* dst, const float* src, int length) {
+static void copyDataAVX512(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_AVX512F {
 	int clipSize = sizeof(__m512) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1165,7 +1210,8 @@ static void copyDataAVX512(float* dst, const float* src, int length) {
 	copyDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void addDataAVX512(float* dst, const float* src, int length) {
+static void addDataAVX512(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_AVX512F {
 	int clipSize = sizeof(__m512) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1180,7 +1226,8 @@ static void addDataAVX512(float* dst, const float* src, int length) {
 	addDataNormal(&(dst[clipMax]), &(src[clipMax]), length - clipMax);
 }
 
-static void fillDataAVX512(float* dst, float data, int length) {
+static void fillDataAVX512(float* dst, float data, int length)
+	VS_SIMD_TARGET_AVX512F {
 	int clipSize = sizeof(__m512) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1193,7 +1240,8 @@ static void fillDataAVX512(float* dst, float data, int length) {
 	fillDataNormal(&(dst[clipMax]), data, length - clipMax);
 }
 
-static float RMSAVX512(const float* src, int length) {
+static float RMSAVX512(const float* src, int length)
+	VS_SIMD_TARGET_AVX512F {
 	int clipSize = sizeof(__m512) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1214,7 +1262,8 @@ static float RMSAVX512(const float* src, int length) {
 	return std::sqrt(mean);
 }
 
-static void averageDataAVX512(float* dst, const float* src, int length) {
+static void averageDataAVX512(float* dst, const float* src, int length)
+	VS_SIMD_TARGET_AVX512F {
 	int clipSize = sizeof(__m512) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1232,48 +1281,50 @@ static void averageDataAVX512(float* dst, const float* src, int length) {
 }
 
 static void resampleAVX512(int start, float* dst, const float* src,
-						   int dstLength, int srcLength, double dstSampleRate, double srcSampleRate) {
-	double ratio = srcSampleRate / dstSampleRate;
+	int dstLength, int srcLength, double dstSampleRate, double srcSampleRate)
+		VS_SIMD_TARGET_AVX512F {
+		double ratio = srcSampleRate / dstSampleRate;
 
-	dstLength = std::min(dstLength, (int)(srcLength / ratio));
+		dstLength = std::min(dstLength, (int)(srcLength / ratio));
 
-	int clipSize = sizeof(__m512) / sizeof(float);
-	int clipNum = (dstLength - start) / clipSize;
-	int clipMax = start + clipNum * clipSize;
+		int clipSize = sizeof(__m512) / sizeof(float);
+		int clipNum = (dstLength - start) / clipSize;
+		int clipMax = start + clipNum * clipSize;
 
-	__m512 oneV = _mm512_set1_ps(1.0f);
-	__m512 zeroV = _mm512_set1_ps(0.0f);
-	float increaseList[16] = {
-		0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
-	__m512 increaseV = _mm512_loadu_ps(increaseList);
-	__m512 ratioV = _mm512_set1_ps(ratio);
-	for (int i = start; i < clipMax; i += clipSize) {
-		__m512 baseIndex = _mm512_set1_ps((float)i);
-		__m512 index = _mm512_add_ps(baseIndex, increaseV);
+		__m512 oneV = _mm512_set1_ps(1.0f);
+		__m512 zeroV = _mm512_set1_ps(0.0f);
+		float increaseList[16] = {
+			0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+		__m512 increaseV = _mm512_loadu_ps(increaseList);
+		__m512 ratioV = _mm512_set1_ps(ratio);
+		for (int i = start; i < clipMax; i += clipSize) {
+			__m512 baseIndex = _mm512_set1_ps((float)i);
+			__m512 index = _mm512_add_ps(baseIndex, increaseV);
 
-		__m512 srcIndex = _mm512_mul_ps(index, ratioV);
-		__m512 srcIndexLeft = _mm512_floor_ps(srcIndex);
-		__m512 srcIndexRight = _mm512_ceil_ps(srcIndex);
-		__m512 srcPer = _mm512_sub_ps(srcIndex, srcIndexLeft);
+			__m512 srcIndex = _mm512_mul_ps(index, ratioV);
+			__m512 srcIndexLeft = _mm512_floor_ps(srcIndex);
+			__m512 srcIndexRight = _mm512_ceil_ps(srcIndex);
+			__m512 srcPer = _mm512_sub_ps(srcIndex, srcIndexLeft);
 
-		__m512i srcIndexLeftI = _mm512_cvtps_epi32(srcIndexLeft);
-		__m512i srcIndexRightI = _mm512_cvtps_epi32(srcIndexRight);
+			__m512i srcIndexLeftI = _mm512_cvtps_epi32(srcIndexLeft);
+			__m512i srcIndexRightI = _mm512_cvtps_epi32(srcIndexRight);
 
-		__m512 srcLeftValues = _mm512_i32gather_ps(srcIndexLeftI, src, sizeof(float));
-		__m512 srcRightValues = _mm512_i32gather_ps(srcIndexRightI, src, sizeof(float));
-		__m512 rLeft = _mm512_sub_ps(oneV, srcPer);
-		__m512 rRight = _mm512_sub_ps(srcPer, zeroV);
-		__m512 dstLeftValues = _mm512_mul_ps(srcLeftValues, rLeft);
-		__m512 dstRightValues = _mm512_mul_ps(srcRightValues, rRight);
-		__m512 result = _mm512_add_ps(dstLeftValues, dstRightValues);
+			__m512 srcLeftValues = _mm512_i32gather_ps(srcIndexLeftI, src, sizeof(float));
+			__m512 srcRightValues = _mm512_i32gather_ps(srcIndexRightI, src, sizeof(float));
+			__m512 rLeft = _mm512_sub_ps(oneV, srcPer);
+			__m512 rRight = _mm512_sub_ps(srcPer, zeroV);
+			__m512 dstLeftValues = _mm512_mul_ps(srcLeftValues, rLeft);
+			__m512 dstRightValues = _mm512_mul_ps(srcRightValues, rRight);
+			__m512 result = _mm512_add_ps(dstLeftValues, dstRightValues);
 
-		_mm512_storeu_ps(&(dst[i]), result);
-	}
+			_mm512_storeu_ps(&(dst[i]), result);
+		}
 
-	resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
+		resampleNormal(clipMax, dst, src, dstLength, srcLength, dstSampleRate, srcSampleRate);
 }
 
-static void gainAVX512(float* dst, const float* src, float gain, int length) {
+static void gainAVX512(float* dst, const float* src, float gain, int length)
+	VS_SIMD_TARGET_AVX512F {
 	int clipSize = sizeof(__m512) / sizeof(float);
 	int clipNum = length / clipSize;
 	int clipMax = clipNum * clipSize;
@@ -1288,7 +1339,8 @@ static void gainAVX512(float* dst, const float* src, float gain, int length) {
 	gainNormal(&(dst[clipMax]), &(src[clipMax]), gain, length - clipMax);
 }
 
-static void gainRampAVX512(float* dst, const float* src, float gainStart, float gainEnd, int length) {
+static void gainRampAVX512(float* dst, const float* src, float gainStart, float gainEnd, int length)
+	VS_SIMD_TARGET_AVX512F {
 	if (length <= 1) {
 		// Special case: use average gain to avoid division by zero
 		float gain = (gainStart + gainEnd) * 0.5f;
