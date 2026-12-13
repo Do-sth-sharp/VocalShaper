@@ -47,7 +47,7 @@ endif (NOT MSVC)
 if (MSVC)
 	add_link_options ("/SUBSYSTEM:WINDOWS")
 elseif (("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang") AND WIN32)
-	add_link_options ("-Xlinker /SUBSYSTEM:WINDOWS")
+	add_link_options ("-Xlinker" "/SUBSYSTEM:WINDOWS")
 endif ()
 
 # Platform-specific command settings
