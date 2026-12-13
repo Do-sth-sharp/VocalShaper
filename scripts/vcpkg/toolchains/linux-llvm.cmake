@@ -57,6 +57,51 @@ if(NOT _VCPKG_LINUX_LLVM_TOOLCHAIN)
     set(CMAKE_CXX_COMPILER "${LLVM_BIN_DIR}/clang++" CACHE STRING "" FORCE)
     set(CMAKE_C_COMPILER "${LLVM_BIN_DIR}/clang" CACHE STRING "" FORCE)
 
+    # Detect GCC installation for Clang.
+    # This toolchain assumes native Linux builds.
+    if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
+        find_program(_VCPKG_GCC_EXECUTABLE
+            NAMES gcc
+            REQUIRED
+        )
+
+        execute_process(
+            COMMAND "${_VCPKG_GCC_EXECUTABLE}" -print-file-name=crtbeginS.o
+            OUTPUT_VARIABLE _VCPKG_GCC_CRTBEGIN
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE _VCPKG_GCC_RESULT
+        )
+
+        if(NOT _VCPKG_GCC_RESULT EQUAL 0
+            OR NOT IS_ABSOLUTE "${_VCPKG_GCC_CRTBEGIN}"
+            OR NOT EXISTS "${_VCPKG_GCC_CRTBEGIN}"
+        )
+        message(FATAL_ERROR
+            "Could not locate GCC crtbeginS.o. "
+            "GCC: ${_VCPKG_GCC_EXECUTABLE}, "
+            "Result: ${_VCPKG_GCC_CRTBEGIN}"
+        )
+        endif()
+
+        get_filename_component(
+            _VCPKG_GCC_INSTALL_DIR
+            "${_VCPKG_GCC_CRTBEGIN}"
+            DIRECTORY
+        )
+
+        message(STATUS
+            "Clang GCC installation: ${_VCPKG_GCC_INSTALL_DIR}"
+        )
+
+        string(APPEND CMAKE_C_FLAGS_INIT
+            " --gcc-install-dir=${_VCPKG_GCC_INSTALL_DIR}"
+        )
+
+        string(APPEND CMAKE_CXX_FLAGS_INIT
+            " --gcc-install-dir=${_VCPKG_GCC_INSTALL_DIR}"
+        )
+    endif()
+
     # Set Flags
     string(APPEND CMAKE_C_FLAGS_INIT " ${VCPKG_C_FLAGS} ")
     string(APPEND CMAKE_CXX_FLAGS_INIT " ${VCPKG_CXX_FLAGS} ")
