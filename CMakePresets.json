@@ -59,7 +59,8 @@
             "cacheVariables": {
                 "CMAKE_SYSTEM_NAME": "Darwin",
                 "CMAKE_OSX_SYSROOT": "macosx",
-                "CMAKE_OSX_DEPLOYMENT_TARGET": "10.15"
+                "CMAKE_OSX_DEPLOYMENT_TARGET": "10.15",
+                "VCPKG_OSX_DEPLOYMENT_TARGET": "10.15"
             },
             "vendor": {
                 "microsoft.com/VisualStudioSettings/CMake/1.0": {
