@@ -122,7 +122,7 @@ env:
   VCPKG_EXE: ${{ github.workspace }}/vcpkg/vcpkg
   FEED_URL: https://nuget.pkg.github.com/Do-sth-sharp/index.json
   apt-source: ''
-  linux-requirements: 'libasound2-dev libfreetype-dev libcurl4-openssl-dev libfontconfig-dev libgtk-3-dev libwebkit2gtk-4.1-dev patchelf libgcc-15-dev'
+  linux-requirements: 'libasound2-dev libfreetype-dev libcurl4-openssl-dev libfontconfig-dev libgtk-3-dev libwebkit2gtk-4.1-dev patchelf'
   mac-requirements: ''
 
 jobs:
