@@ -280,10 +280,10 @@ jobs:
           -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
-    - name: Install Packages
+    - name: Install Packages (Via CMake Configuration)
       working-directory: ${{github.workspace}}
       shell: pwsh
-      run: ./scripts/ci/build/buildPackages.ps1 -PresetName ${{matrix.cmake-preset}}
+      run: cmake --preset "${{matrix.cmake-preset}}"
 
     - name: Get Short SHA
       if: ${{!cancelled()}}
