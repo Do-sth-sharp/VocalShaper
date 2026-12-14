@@ -196,7 +196,7 @@ if (-not $isWindowsPlatform) {
 # Configure NuGet source-specific credentials.
 # The variable suffix must exactly match the packageSources key.
 $sourceCredentialsVariable = "NuGetPackageSourceCredentials_$SourceName"
-$sourceCredentialsValue = "Username=$Username;Password=$Token"
+$sourceCredentialsValue = "Username=$Username;Password=$Token;ValidAuthenticationTypes=Basic"
 
 [Environment]::SetEnvironmentVariable(
     $sourceCredentialsVariable,
