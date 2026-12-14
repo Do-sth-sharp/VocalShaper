@@ -118,7 +118,8 @@ env:
   clang-version: '23.1.7'
   #gcc-version: '15.2'
   sha-length: 7
-  USERNAME: ${{ vars.GH_PACKAGES_TOKEN_USERNAME }}
+  USERNAME: 'Do-sth-sharp'
+  PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   VCPKG_EXE: ${{ github.workspace }}/vcpkg/vcpkg
   FEED_URL: https://nuget.pkg.github.com/Do-sth-sharp/index.json
   apt-source: ''
@@ -288,7 +289,7 @@ jobs:
         ./scripts/ci/setup/addNuGetSource.ps1 `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
+          -Token "${{env.PACKAGE_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Install Packages (Via CMake Configuration)
@@ -418,7 +419,7 @@ jobs:
         ./scripts/ci/setup/addNuGetSource.ps1 `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
+          -Token "${{env.PACKAGE_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Configure CMake
@@ -528,7 +529,7 @@ jobs:
         ./scripts/ci/setup/addNuGetSource.ps1 `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
-          -Token "${{secrets.GH_PACKAGES_TOKEN}}" `
+          -Token "${{env.PACKAGE_TOKEN}}" `
           -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
 
     - name: Configure CMake
