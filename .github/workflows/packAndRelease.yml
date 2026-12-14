@@ -198,7 +198,7 @@ jobs:
 
       - name: Generate Release Notes
         id: notes
-        uses: RedCrafter07/release-notes-action@v1
+        uses: RedCrafter07/release-notes-action@v1.0.2
         with:
           tag-name: ${{github.ref}}
           token: ${{secrets.GITHUB_TOKEN}}
