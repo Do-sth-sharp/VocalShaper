@@ -40,12 +40,12 @@ $buildAll = @(
     @{ 'target-os'='MacOS';         arch='x64';   os='macos-26-intel';   'compiler'='Clang';   'build-type'='Release';  'cmake-preset'='osx-x64-llvm-release';        'lib-path'='lib';       key='macos-x64-llvm' }
     @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='GCC';     'build-type'='Debug';    'cmake-preset'='linux-x64-gcc-debug';         'lib-path'='debug/lib'; key='linux-x64-gcc' }
     @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='GCC';     'build-type'='Release';  'cmake-preset'='linux-x64-gcc-release';       'lib-path'='lib';       key='linux-x64-gcc' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';     'build-type'='Debug';    'cmake-preset'='linux-arm64-gcc-debug';       'lib-path'='debug/lib'; key='linux-arm64-gcc'; 'VCPKG_FORCE_SYSTEM_BINARIES'=$true }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';     'build-type'='Release';  'cmake-preset'='linux-arm64-gcc-release';     'lib-path'='lib';       key='linux-arm64-gcc'; 'VCPKG_FORCE_SYSTEM_BINARIES'= $true }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';     'build-type'='Debug';    'cmake-preset'='linux-arm64-gcc-debug';       'lib-path'='debug/lib'; key='linux-arm64-gcc'; 'vcpkg-force-system-binaries'=$true }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='GCC';     'build-type'='Release';  'cmake-preset'='linux-arm64-gcc-release';     'lib-path'='lib';       key='linux-arm64-gcc'; 'vcpkg-force-system-binaries'=$true }
     @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='Clang';   'build-type'='Debug';    'cmake-preset'='linux-x64-llvm-debug';        'lib-path'='debug/lib'; key='linux-x64-llvm' }
     @{ 'target-os'='Linux';         arch='x64';   os='ubuntu-26.04';     'compiler'='Clang';   'build-type'='Release';  'cmake-preset'='linux-x64-llvm-release';      'lib-path'='lib';       key='linux-x64-llvm' }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';   'build-type'='Debug';    'cmake-preset'='linux-arm64-llvm-debug';      'lib-path'='debug/lib'; key='linux-arm64-llvm'; 'VCPKG_FORCE_SYSTEM_BINARIES'=$true }
-    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';   'build-type'='Release';  'cmake-preset'='linux-arm64-llvm-release';    'lib-path'='lib';       key='linux-arm64-llvm'; 'VCPKG_FORCE_SYSTEM_BINARIES'= $true }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';   'build-type'='Debug';    'cmake-preset'='linux-arm64-llvm-debug';      'lib-path'='debug/lib'; key='linux-arm64-llvm'; 'vcpkg-force-system-binaries'=$true }
+    @{ 'target-os'='Linux';         arch='arm64'; os='ubuntu-26.04-arm'; 'compiler'='Clang';   'build-type'='Release';  'cmake-preset'='linux-arm64-llvm-release';    'lib-path'='lib';       key='linux-arm64-llvm'; 'vcpkg-force-system-binaries'=$true }
 )
 $build = @($buildAll | Where-Object { $enabled[$_.key] } | ForEach-Object { $_.Remove('key'); $_ })
 
