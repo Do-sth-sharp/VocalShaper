@@ -1,34 +1,50 @@
 <#
 .SYNOPSIS
-    Configures the NuGet source required by the vcpkg binary cache.
+    Configures an authenticated NuGet source for the vcpkg binary cache.
 
 .DESCRIPTION
-    Generates a dedicated NuGet.Config containing:
-        - GitHub Packages source
-        - Default push source
+    Creates a dedicated NuGet.Config containing:
+      - The configured NuGet package source.
+      - The required defaultPushSource setting.
+      - packageSourceCredentials that read credentials from environment variables.
 
-    Configures NuGet authentication through environment variables:
-        - NuGetPackageSourceCredentials_GitHubPackages
-        - NUGET_API_KEY
+    Credentials are not written into NuGet.Config. NuGet expands the %NAME%
+    environment-variable references when it reads the configuration.
 
-    Configures VCPKG_BINARY_SOURCES to use the generated configuration
-    through vcpkg's nugetconfig binary source provider.
+    Configures NUGET_API_KEY for NuGet push operations (NuGet 7.6+).
+    Configures VCPKG_BINARY_SOURCES to use the generated NuGet.Config.
 
     Does not invoke nuget.exe.
 
 .PARAMETER FeedUrl
-    The NuGet feed URL.
+    NuGet v3 feed URL, for example:
+    https://nuget.pkg.github.com/OWNER/index.json
 
 .PARAMETER Username
-    The username for the NuGet source.
+    Username required by the NuGet feed. For GitHub Packages, use the
+    GitHub account or organization name expected by the feed.
 
 .PARAMETER Token
-    The API token used for authentication. Required explicitly.
+    Personal access token or other feed token. For GitHub Packages, the token
+    must have the permissions required to read and/or publish packages.
 
 .PARAMETER ConfigPath
-    The generated NuGet.Config path.
-    Defaults to RUNNER_TEMP on GitHub Actions.
-    Otherwise uses $HOME/.config/vcpkg/NuGet.Config.
+    Generated NuGet.Config path. Defaults to RUNNER_TEMP on GitHub Actions;
+    otherwise ~/.config/vcpkg/NuGet.Config.
+
+.PARAMETER SourceName
+    NuGet package source key. Must match the suffix of the credential
+    environment variable exactly. Defaults to GitHubPackages.
+
+.PARAMETER CredentialEnvironmentPrefix
+    Prefix used for environment variables referenced by NuGet.Config.
+    Defaults to VCPKG_NUGET.
+
+.EXAMPLE
+    ./addNuGetSource.ps1 `
+        -FeedUrl 'https://nuget.pkg.github.com/OWNER/index.json' `
+        -Username $env:GITHUB_ACTOR `
+        -Token $env:GITHUB_TOKEN
 #>
 [CmdletBinding()]
 param(
@@ -50,35 +66,47 @@ param(
         } else {
             Join-Path $HOME '.config/vcpkg/NuGet.Config'
         }
-    )
+    ),
+
+    [ValidateNotNullOrEmpty()]
+    [string]$SourceName = 'GitHubPackages',
+
+    [ValidatePattern('^[A-Za-z_][A-Za-z0-9_]*$')]
+    [string]$CredentialEnvironmentPrefix = 'VCPKG_NUGET'
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# Validate parameters.
-if ([string]::IsNullOrWhiteSpace($FeedUrl)) {
-    throw 'FeedUrl cannot be empty.'
+foreach ($parameter in @(
+    @{ Name = 'FeedUrl'; Value = $FeedUrl },
+    @{ Name = 'Username'; Value = $Username },
+    @{ Name = 'Token'; Value = $Token },
+    @{ Name = 'SourceName'; Value = $SourceName }
+)) {
+    if ([string]::IsNullOrWhiteSpace($parameter.Value)) {
+        throw "$($parameter.Name) cannot be empty."
+    }
 }
 
-if ([string]::IsNullOrWhiteSpace($Username)) {
-    throw 'Username cannot be empty.'
+if ($SourceName -match '[^A-Za-z0-9_.-]') {
+    throw 'SourceName may contain only letters, digits, underscore, dot, and hyphen.'
 }
 
-if ([string]::IsNullOrWhiteSpace($Token)) {
-    throw 'Token cannot be empty.'
-}
+# NuGet source credential environment-variable references.
+$usernameVariable = "${CredentialEnvironmentPrefix}_USERNAME"
+$passwordVariable = "${CredentialEnvironmentPrefix}_PASSWORD"
 
-# Normalize paths.
+# Resolve the output path and create its parent directory.
 $ConfigPath = [System.IO.Path]::GetFullPath($ConfigPath)
-$configDir = Split-Path -Parent $ConfigPath
+$configDirectory = Split-Path -Parent $ConfigPath
 
-if (-not (Test-Path -LiteralPath $configDir)) {
-    New-Item -ItemType Directory -Path $configDir -Force |
+if (-not (Test-Path -LiteralPath $configDirectory -PathType Container)) {
+    New-Item -ItemType Directory -Path $configDirectory -Force |
         Out-Null
 }
 
-# Create XML document.
+# Build NuGet.Config.
 $xml = New-Object System.Xml.XmlDocument
 $xml.PreserveWhitespace = $false
 
@@ -93,79 +121,117 @@ $packageSources = $xml.CreateElement('packageSources')
 [void]$configuration.AppendChild($packageSources)
 
 $source = $xml.CreateElement('add')
-$source.SetAttribute('key', 'GitHubPackages')
+$source.SetAttribute('key', $SourceName)
 $source.SetAttribute('value', $FeedUrl)
 [void]$packageSources.AppendChild($source)
 
-# Default push source.
+# packageSourceCredentials.
+# NuGet replaces %ENVIRONMENT_VARIABLE% references at runtime.
+$packageSourceCredentials = $xml.CreateElement('packageSourceCredentials')
+[void]$configuration.AppendChild($packageSourceCredentials)
+
+# NuGet encodes spaces in source names as _x0020_ in XML element names.
+$credentialElementName = $SourceName.Replace(' ', '_x0020_')
+$sourceCredential = $xml.CreateElement($credentialElementName)
+[void]$packageSourceCredentials.AppendChild($sourceCredential)
+
+$usernameEntry = $xml.CreateElement('add')
+$usernameEntry.SetAttribute('key', 'Username')
+$usernameEntry.SetAttribute('value', "%$usernameVariable%")
+[void]$sourceCredential.AppendChild($usernameEntry)
+
+$passwordEntry = $xml.CreateElement('add')
+$passwordEntry.SetAttribute('key', 'ClearTextPassword')
+$passwordEntry.SetAttribute('value', "%$passwordVariable%")
+[void]$sourceCredential.AppendChild($passwordEntry)
+
+# vcpkg requires defaultPushSource for NuGet binary-cache uploads.
 $config = $xml.CreateElement('config')
 [void]$configuration.AppendChild($config)
 
 $defaultPushSource = $xml.CreateElement('add')
-$defaultPushSource.SetAttribute('key', 'DefaultPushSource')
+$defaultPushSource.SetAttribute('key', 'defaultPushSource')
 $defaultPushSource.SetAttribute('value', $FeedUrl)
 [void]$config.AppendChild($defaultPushSource)
 
-# Save NuGet.Config.
+# Write atomically so an interrupted run does not leave a partial config file.
+$tempConfigPath = "$ConfigPath.tmp"
 $settings = New-Object System.Xml.XmlWriterSettings
 $settings.Encoding = New-Object System.Text.UTF8Encoding($false)
 $settings.Indent = $true
 
-$writer = [System.Xml.XmlWriter]::Create($ConfigPath, $settings)
-
+$writer = [System.Xml.XmlWriter]::Create($tempConfigPath, $settings)
 try {
     $xml.Save($writer)
 } finally {
     $writer.Dispose()
 }
 
-# Restrict configuration file permissions on Unix.
-if (-not $IsWindows) {
+Move-Item -LiteralPath $tempConfigPath -Destination $ConfigPath -Force
+
+# Restrict file permissions on Unix-like systems.
+$isWindowsPlatform = [System.Environment]::OSVersion.Platform -eq
+    [System.PlatformID]::Win32NT
+
+if (-not $isWindowsPlatform) {
     & chmod 600 $ConfigPath
-
     if ($LASTEXITCODE -ne 0) {
-        Remove-Item -LiteralPath $ConfigPath -Force `
-            -ErrorAction SilentlyContinue
-
+        Remove-Item -LiteralPath $ConfigPath -Force -ErrorAction SilentlyContinue
         throw 'Failed to restrict NuGet.Config permissions.'
     }
 }
 
-# Configure NuGet package source credentials through environment variables.
-$credentialVariable = 'NuGetPackageSourceCredentials_GitHubPackages'
-$sourceCredentials = "Username=$Username;Password=$Token"
-
+# Set credentials for the current process.
 [Environment]::SetEnvironmentVariable(
-    $credentialVariable,
-    $sourceCredentials,
+    $usernameVariable,
+    $Username,
+    [EnvironmentVariableTarget]::Process
+)
+[Environment]::SetEnvironmentVariable(
+    $passwordVariable,
+    $Token,
     [EnvironmentVariableTarget]::Process
 )
 
-# Configure NuGet API key.
+# NuGet 7.6+ recognizes NUGET_API_KEY for push operations.
 $env:NUGET_API_KEY = $Token
 
-# Export authentication variables to subsequent GitHub Actions steps.
-if ($env:GITHUB_ENV) {
-    "$credentialVariable=$sourceCredentials" |
-        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-    "NUGET_API_KEY=$Token" |
-        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-}
-
-# Configure vcpkg binary cache.
+# Configure vcpkg to use this exact NuGet.Config.
 $binarySources = "clear;nugetconfig,$ConfigPath,readwrite"
-
 $env:VCPKG_BINARY_SOURCES = $binarySources
 
-# Export to subsequent GitHub Actions steps.
-if ($env:GITHUB_ENV) {
-    "VCPKG_BINARY_SOURCES=$binarySources" |
-        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+# Persist values for subsequent GitHub Actions steps.
+if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_ENV)) {
+    $githubEnvValues = @(
+        "$usernameVariable=$Username"
+        "$passwordVariable=$Token"
+        "NUGET_API_KEY=$Token"
+        "VCPKG_BINARY_SOURCES=$binarySources"
+    )
+
+    # GITHUB_ENV uses newline-delimited NAME=VALUE records. Reject values
+    # containing line breaks to prevent writing additional environment entries.
+    foreach ($entry in $githubEnvValues) {
+        if ($entry -match '[\r\n]') {
+            throw 'Environment values written to GITHUB_ENV cannot contain line breaks.'
+        }
+    }
+
+    $githubEnvText = ($githubEnvValues -join [Environment]::NewLine) +
+        [Environment]::NewLine
+
+    # UTF-8 without BOM avoids corrupting the first variable name in
+    # GITHUB_ENV when the script runs under Windows PowerShell 5.1.
+    [System.IO.File]::AppendAllText(
+        $env:GITHUB_ENV,
+        $githubEnvText,
+        (New-Object System.Text.UTF8Encoding($false))
+    )
 }
 
 Write-Host 'NuGet configuration generated successfully.'
 Write-Host "NuGet.Config: $ConfigPath"
-Write-Host 'NuGet source credentials configured.'
-Write-Host 'NuGet API key configured.'
-Write-Host 'VCPKG_BINARY_SOURCES configured successfully.'
+Write-Host "NuGet source: $SourceName"
+Write-Host 'NuGet credentials configured through environment-variable references.'
+Write-Host 'NUGET_API_KEY configured.'
+Write-Host "VCPKG_BINARY_SOURCES=$binarySources"
