@@ -193,6 +193,17 @@ if (-not $isWindowsPlatform) {
     [EnvironmentVariableTarget]::Process
 )
 
+# Configure NuGet source-specific credentials.
+# The variable suffix must exactly match the packageSources key.
+$sourceCredentialsVariable = "NuGetPackageSourceCredentials_$SourceName"
+$sourceCredentialsValue = "Username=$Username;Password=$Token"
+
+[Environment]::SetEnvironmentVariable(
+    $sourceCredentialsVariable,
+    $sourceCredentialsValue,
+    [EnvironmentVariableTarget]::Process
+)
+
 # NuGet 7.6+ recognizes NUGET_API_KEY for push operations.
 $env:NUGET_API_KEY = $Token
 
@@ -207,6 +218,7 @@ if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_ENV)) {
         "$passwordVariable=$Token"
         "NUGET_API_KEY=$Token"
         "VCPKG_BINARY_SOURCES=$binarySources"
+        "$sourceCredentialsVariable=$sourceCredentialsValue"
     )
 
     # GITHUB_ENV uses newline-delimited NAME=VALUE records. Reject values
