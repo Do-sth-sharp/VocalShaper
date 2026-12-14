@@ -122,6 +122,7 @@ env:
   PACKAGE_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
   VCPKG_EXE: '${{ github.workspace }}/vcpkg/vcpkg'
   FEED_URL: 'https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json'
+  VCPKG_BINARY_SOURCES: "clear;nuget,GitHubPackages,readwrite"
   apt-source: ''
   linux-requirements: 'libasound2-dev libfreetype-dev libcurl4-openssl-dev libfontconfig-dev libgtk-3-dev libwebkit2gtk-4.1-dev patchelf'
   mac-requirements: ''
@@ -286,11 +287,13 @@ jobs:
     - name: Add NuGet Sources
       shell: pwsh
       run: |
+        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
         ./scripts/ci/setup/addNuGetSource.ps1 `
+          -VcpkgExe "${{env.VCPKG_EXE}}" `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
           -Token "${{env.PACKAGE_TOKEN}}" `
-          -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
+          -UseSystemNuGet:$useSystemNuGet
 
     - name: Install Packages (Via CMake Configuration)
       working-directory: ${{github.workspace}}
@@ -416,11 +419,13 @@ jobs:
     - name: Add NuGet Sources
       shell: pwsh
       run: |
+        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
         ./scripts/ci/setup/addNuGetSource.ps1 `
+          -VcpkgExe "${{env.VCPKG_EXE}}" `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
           -Token "${{env.PACKAGE_TOKEN}}" `
-          -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
+          -UseSystemNuGet:$useSystemNuGet
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}
@@ -526,11 +531,13 @@ jobs:
     - name: Add NuGet Sources
       shell: pwsh
       run: |
+        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
         ./scripts/ci/setup/addNuGetSource.ps1 `
+          -VcpkgExe "${{env.VCPKG_EXE}}" `
           -FeedUrl "${{env.FEED_URL}}" `
           -Username "${{env.USERNAME}}" `
           -Token "${{env.PACKAGE_TOKEN}}" `
-          -ConfigPath "${{runner.temp}}/vcpkg-nuget/NuGet.Config"
+          -UseSystemNuGet:$useSystemNuGet
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}
