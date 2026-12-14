@@ -110,6 +110,7 @@ env:
 permissions:
   contents: read
   pages: write
+  packages: write
   id-token: write
 
 concurrency:
@@ -137,6 +138,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      packages: write
       attestations: write
 
   # Generate the matrix JSON required by downstream jobs, excluding disabled platform/architecture combinations.

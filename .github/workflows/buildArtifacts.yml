@@ -125,6 +125,12 @@ env:
   linux-requirements: 'libasound2-dev libfreetype-dev libcurl4-openssl-dev libfontconfig-dev libgtk-3-dev libwebkit2gtk-4.1-dev patchelf'
   mac-requirements: ''
 
+permissions:
+    id-token: write
+    contents: read
+    packages: write
+    attestations: write
+
 jobs:
   setup-matrix:
     runs-on: ubuntu-latest
@@ -187,6 +193,11 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{fromJSON(needs.setup-matrix.outputs.prepare-matrix)}}
+
+    permissions:
+      id-token: write
+      contents: read
+      packages: write
 
     steps:
     - name: Clean Workspace
@@ -315,6 +326,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      packages: write
       attestations: write
 
     steps:
@@ -469,6 +481,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      packages: write
       attestations: write
 
     steps:
