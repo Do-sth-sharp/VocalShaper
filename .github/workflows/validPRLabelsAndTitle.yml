@@ -12,6 +12,9 @@ on:
       - unlabeled
   workflow_call:
 
+concurrency:
+  group: 'pr-labels-and-title'
+
 permissions:
   pull-requests: read
 
