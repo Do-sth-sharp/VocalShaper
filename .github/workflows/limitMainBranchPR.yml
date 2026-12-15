@@ -1,0 +1,41 @@
+name: Validate Main PR
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate-source-branch:
+    name: Validate Source Branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          if [[ "$BASE_REF" != "main" ]]; then
+            echo "::error::Target branch must be main."
+            exit 1
+          fi
+
+          if [[ "$HEAD_REF" != "develop" ]]; then
+            echo "::error::Only develop can create pull requests targeting main."
+            echo "Source branch: $HEAD_REF"
+            echo "Target branch: $BASE_REF"
+            exit 1
+          fi
+
+          echo "Pull request source branch validation passed."
