@@ -236,10 +236,11 @@ jobs:
 
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: ${{runner.arch}}
-        #toolset: ${{env.msvc-version}}
+      shell: pwsh
+      run: |
+        ./scripts/ci/setupMSVCDevCmd.ps1 `
+          -Arch ${{runner.arch}} #`
+          #-Toolset '${{env.msvc-version}}'
 
 #    - name: Initialize GCC Compiler
 #      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
@@ -368,10 +369,11 @@ jobs:
 
     - name: Initialize MSVC Environment
       if: matrix.compiler == 'MSVC'
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: ${{runner.arch}}
-        #toolset: ${{env.msvc-version}}
+      shell: pwsh
+      run: |
+        ./scripts/ci/setupMSVCDevCmd.ps1 `
+          -Arch ${{runner.arch}} #`
+          #-Toolset '${{env.msvc-version}}'
 
 #    - name: Initialize GCC Compiler
 #      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
@@ -523,10 +525,12 @@ jobs:
 #      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
 
     - name: Initialize MSVC Environment
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: ${{runner.arch}}
-        #toolset: ${{env.msvc-version}}
+      if: matrix.compiler == 'MSVC'
+      shell: pwsh
+      run: |
+        ./scripts/ci/setupMSVCDevCmd.ps1 `
+          -Arch ${{runner.arch}} #`
+          #-Toolset '${{env.msvc-version}}'
 
     - name: Install vcpkg Windows
       working-directory: ${{github.workspace}}/vcpkg
