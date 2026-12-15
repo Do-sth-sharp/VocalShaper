@@ -1,0 +1,164 @@
+name: Valid PR Labels and Title
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+      - ready_for_review
+      - labeled
+      - unlabeled
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate-title:
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+
+    permissions:
+      pull-requests: read
+
+    steps:
+      - name: Validate title format
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = context.payload.pull_request.title;
+
+            // Conventional Commit format:
+            // type(scope)!: description
+            const pattern =
+              /^(feat|feature|docs|style|refactor|fix|gui|ci)(\([a-zA-Z0-9._/-]+\))?!?: \S.*$/;
+
+            if (!pattern.test(title)) {
+              core.setFailed([
+                'Invalid PR title.',
+                '',
+                'Required format:',
+                '  <type>(<scope>): <description>',
+                '',
+                'Allowed types:',
+                '  feat, feature, docs, style, refactor, fix, gui, ci',
+                '',
+                'Examples:',
+                '  feat(gui): add waveform zoom',
+                '  fix(audio): prevent buffer overflow',
+                '  docs: update installation guide',
+                '  ci: update build workflow',
+                '  refactor(core)!: change audio interface',
+                '',
+                `Current title: ${title}`
+              ].join('\n'));
+            } else {
+              core.info(`Valid PR title: ${title}`);
+            }
+  
+  validate-labels:
+    name: Validate PR Labels
+    runs-on: ubuntu-latest
+    needs: label
+
+    permissions:
+      pull-requests: read
+
+    steps:
+      - name: Validate labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const allowed = new Set([
+              'type: feature',
+              'type: docs',
+              'type: style',
+              'type: refactor',
+              'type: bug(fix)',
+              'type: gui',
+              'type: ci'
+            ]);
+
+            const labels = context.payload.pull_request.labels
+              .map(label => label.name);
+
+            const typeLabels = labels.filter(
+              label => label.startsWith('type:')
+            );
+
+            const invalidLabels = typeLabels.filter(
+              label => !allowed.has(label)
+            );
+
+            const errors = [];
+
+            if (invalidLabels.length > 0) {
+              errors.push(
+                `Unknown type labels: ${invalidLabels.join(', ')}`
+              );
+            }
+
+            const validLabels = typeLabels.filter(
+              label => allowed.has(label)
+            );
+
+            if (validLabels.length === 0) {
+              errors.push(
+                'A PR must have exactly one valid type label.'
+              );
+            } else if (validLabels.length > 1) {
+              errors.push(
+                `Only one type label is allowed. Found: ${validLabels.join(', ')}`
+              );
+            }
+
+            if (errors.length > 0) {
+              core.setFailed(
+                'PR label validation failed:\n- ' +
+                errors.join('\n- ')
+              );
+            } else {
+              core.info(
+                `PR labels are valid: ${validLabels[0]}`
+              );
+            }
+
+  
+  validate-branch:
+    name: Validate Branch Name
+    runs-on: ubuntu-latest
+
+    permissions:
+      pull-requests: read
+
+    steps:
+      - name: Validate source branch
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const branch = context.payload.pull_request.head.ref;
+
+            const pattern = /^(main|develop|dev\/.+|fix\/.+)$/;
+
+            if (!pattern.test(branch)) {
+              core.setFailed([
+                'Invalid source branch name.',
+                '',
+                'Allowed branch names:',
+                '  main',
+                '  develop',
+                '  dev/<name>',
+                '  fix/<name>',
+                '',
+                'Examples:',
+                '  dev/audio-engine',
+                '  dev/gui-redesign',
+                '  fix/windows-build',
+                '',
+                `Current branch: ${branch}`
+              ].join('\n'));
+            } else {
+              core.info(`Valid source branch: ${branch}`);
+            }
+

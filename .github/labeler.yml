@@ -1,0 +1,175 @@
+version: 1
+
+labels:
+  # ============================================================
+  # New features
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: feature"
+    type: "pull_request"
+    title: '(?i)^(feat|feature|enhancement)(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: feature"
+    type: "pull_request"
+    title: '(?i)^(add|implement|introduce|support)(\([^)]+\))?:?.*'
+
+  # Development branches
+  - label: "type: feature"
+    type: "pull_request"
+    branch: '^dev/.+'
+
+  # ============================================================
+  # Documentation
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: docs"
+    type: "pull_request"
+    title: '(?i)^(docs?|documentation|readme)(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: docs"
+    type: "pull_request"
+    title: '(?i)^(update|write|improve|add|fix|correct).*(docs?|documentation|readme).*'
+
+  # Documentation branches
+  - label: "type: docs"
+    type: "pull_request"
+    branch: '(?i)^(dev|fix)/.*(docs?|documentation).*'
+
+  # Documentation files
+  - label: "type: docs"
+    type: "pull_request"
+    files:
+      - '(?i)(^|/)(docs?|documentation)/.*'
+      - '(?i)\.(md|markdown|rst|adoc|txt)$'
+      - '(?i)(^|/)(readme|changelog|contributing|code_of_conduct|license)(\..*)?$'
+      - '(?i)(^|/)(doxygen|\.readthedocs|mkdocs)(\..*)?$'
+
+  # ============================================================
+  # Code style
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: style"
+    type: "pull_request"
+    title: '(?i)^style(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: style"
+    type: "pull_request"
+    title: '(?i)^(format|formatting|lint|whitespace)(\([^)]+\))?:?.*'
+
+  # Style branches
+  - label: "type: style"
+    type: "pull_request"
+    branch: '(?i)^(dev|fix)/.*(style|format|formatting|lint).*'
+
+  # Formatting and lint configuration
+  - label: "type: style"
+    type: "pull_request"
+    files:
+      - '(?i)(^|/)\.clang-format$'
+      - '(?i)(^|/)\.editorconfig$'
+      - '(?i)(^|/)\.clang-tidy$'
+      - '(?i)(^|/)\.cmake-format(\..*)?$'
+      - '(?i)(^|/)\.pre-commit-config\.yaml$'
+
+  # ============================================================
+  # Refactoring
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: refactor"
+    type: "pull_request"
+    title: '(?i)^refactor(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: refactor"
+    type: "pull_request"
+    title: '(?i)^(restructure|reorganize|rework|cleanup|clean up|simplify|modernize)(\([^)]+\))?:?.*'
+
+  # Refactoring branches
+  - label: "type: refactor"
+    type: "pull_request"
+    branch: '(?i)^(dev|fix)/.*(refact|refactor|restructure|rework|cleanup).*'
+
+  # ============================================================
+  # GUI
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: gui"
+    type: "pull_request"
+    title: '(?i)^(gui|ui)(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: gui"
+    type: "pull_request"
+    title: '(?i)^(improve|update|redesign|add|fix|implement|support).*(gui|ui|interface|window|widget|dialog|menu|toolbar|component|lookandfeel).*'
+
+  # GUI branches
+  - label: "type: gui"
+    type: "pull_request"
+    branch: '(?i)^(dev|fix)/.*(gui|ui|interface|widget|dialog|window|toolbar|component|lookandfeel).*'
+
+  # GUI Files
+  - label: "type: gui"
+    type: "pull_request"
+    files:
+      - '(?i)(^|/)(gui|ui|widgets|dialogs|windows|components|lookandfeel)/.*'
+      - '(?i)\.(ui)$'
+
+  # ============================================================
+  # CI/CD
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: ci"
+    type: "pull_request"
+    title: '(?i)^(ci|cd|cicd|ci/cd)(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: ci"
+    type: "pull_request"
+    title: '(?i)^(update|improve|fix|add|configure|setup|remove|migrate).*(ci|cd|pipeline|workflow|github actions|build system).*'
+
+  # CI/CD branches
+  - label: "type: ci"
+    type: "pull_request"
+    branch: '(?i)^(dev|fix)/.*(ci|cd|cicd|pipeline|workflow|github-actions|build-system).*'
+
+  # CI/CD Files
+  - label: "type: ci"
+    type: "pull_request"
+    files:
+      - '(?i)^\.github/workflows/.*'
+      - '(?i)^\.github/actions/.*'
+      - '(?i)^\.github/labeler\.yml$'
+      - '(?i)^\.cirrus\.yml$'
+      - '(?i)^\.travis\.yml$'
+      - '(?i)^azure-pipelines\.yml$'
+      - '(?i)^Jenkinsfile$'
+      - '(?i)^\.buildkite/.*'
+      - '(?i)^scripts/ci/.*'
+
+  # ============================================================
+  # Bug fixes
+  # ============================================================
+
+  # Conventional Commits
+  - label: "type: bug(fix)"
+    type: "pull_request"
+    title: '(?i)^(fix|bugfix|bug)(\([^)]+\))?:.*'
+
+  # Alternative title conventions
+  - label: "type: bug(fix)"
+    type: "pull_request"
+    title: '(?i)^(hotfix|repair|resolve|correct|prevent)(\([^)]+\))?:?.*'
+
+  # Bug fix branches
+  - label: "type: bug(fix)"
+    type: "pull_request"
+    branch: '^fix/.+'
