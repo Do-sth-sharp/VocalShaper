@@ -2,7 +2,14 @@ name: 'Generate Labels'
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types:
+    - opened
+    - edited
+    - synchronize
+    - reopened
+    - ready_for_review
+    - labeled
+    - unlabeled
 
 permissions:
   contents: read
@@ -11,6 +18,7 @@ permissions:
 jobs:
   label:
     name: 'Label PR based on title'
+    if: (github.event.trigger == 'pull_request' && (github.event.action == 'labeled' || github.event.action == 'unlabeled' || github.event.action == 'ready_for_review')) != true
     runs-on: ubuntu-latest
     steps:
       - uses: srvaroa/labeler@v1.14.0
@@ -21,3 +29,4 @@ jobs:
     name: 'Recheck PR label format'
     uses: ./.github/workflows/validPRLabelsAndTitle.yml
     needs: label
+    if: ${{ !cancelled() }}
