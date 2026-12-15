@@ -1,16 +1,19 @@
 name: Valid PR Labels and Title
 
 on:
-#  pull_request:
-#    types:
-#      - opened
-#      - edited
-#      - synchronize
-#      - reopened
-#      - ready_for_review
-#      - labeled
-#      - unlabeled
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+      - ready_for_review
+      - labeled
+      - unlabeled
   workflow_call:
+
+concurrency:
+  group: 'pr-labels-and-title'
 
 permissions:
   pull-requests: read

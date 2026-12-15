@@ -7,9 +7,9 @@ on:
     - edited
     - synchronize
     - reopened
-    - ready_for_review
-    - labeled
-    - unlabeled
+
+concurrency:
+  group: 'pr-labels-and-title'
 
 permissions:
   contents: read
@@ -18,15 +18,8 @@ permissions:
 jobs:
   label:
     name: 'Label PR based on title'
-    if: (github.event.trigger == 'pull_request' && (github.event.action == 'labeled' || github.event.action == 'unlabeled' || github.event.action == 'ready_for_review')) != true
     runs-on: ubuntu-latest
     steps:
       - uses: srvaroa/labeler@v1.14.0
         env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-
-  check:
-    name: 'Check PR label format'
-    uses: ./.github/workflows/validPRLabelsAndTitle.yml
-    needs: label
-    if: ${{ !cancelled() }}
