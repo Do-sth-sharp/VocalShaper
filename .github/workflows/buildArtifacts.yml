@@ -5,6 +5,11 @@ on:
     branches: ["main", "develop"]
   pull_request:
     branches: ["main", "develop"]
+    types:
+    - opened
+    - synchronize
+    - reopened
+
   workflow_dispatch:
     inputs:
       enable-windows-x64-msvc:
