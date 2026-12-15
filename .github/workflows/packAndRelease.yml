@@ -196,25 +196,16 @@ jobs:
         run: |
           Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
 
-      - name: Generate Release Notes
-        id: notes
-        uses: RedCrafter07/release-notes-action@v1.0.2
-        with:
-          tag-name: ${{github.ref}}
-          token: ${{secrets.GITHUB_TOKEN}}
-          branch: 'main'
-
       - name: Create Release
         shell: bash
         env:
           GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
-          RELEASE_NOTES: ${{steps.notes.outputs.release-notes}}
         run: |
-          printf '%s' "$RELEASE_NOTES" > notes.md
           gh release create "${{github.ref_name}}" \
             --repo "${{github.repository}}" \
             --title "VocalShaper ${{github.ref_name}}" \
-            --notes-file notes.md \
+            --generate-notes \
+            --verify-tag \
             --draft
 
   release:
