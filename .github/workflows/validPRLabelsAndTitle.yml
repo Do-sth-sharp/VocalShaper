@@ -10,6 +10,7 @@ on:
       - ready_for_review
       - labeled
       - unlabeled
+  workflow_call:
 
 permissions:
   pull-requests: read
