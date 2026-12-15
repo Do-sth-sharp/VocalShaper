@@ -1,0 +1,32 @@
+# https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes#example-configuration
+changelog:
+  exclude:
+    authors:
+      - 'dependabot'
+  categories:
+    - title: 'New'
+      labels:
+        - 'type: feature'
+    - title: 'Improved'
+      labels:
+        - 'type: docs'
+        - 'type: style'
+        - 'type: gui'
+    - title: 'Refactor'
+      labels:
+        - 'type: refactor'
+    - title: 'Fixed'
+      labels:
+        - 'type: bug(fix)'
+    - title: 'Documentation'
+      labels:
+        - 'type: docs'
+    - title: 'GUI'
+      labels:
+        - 'type: gui'
+    - title: 'CI/CD'
+      labels:
+        - 'type: ci'
+    - title: 'Other Changes'
+      labels:
+        - '*'
