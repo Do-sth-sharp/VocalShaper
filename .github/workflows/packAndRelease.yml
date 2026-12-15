@@ -160,7 +160,7 @@ jobs:
         run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -230,13 +230,13 @@ jobs:
           Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Get Short SHA
-        uses: benjlevesque/short-sha@v3.0
+        uses: benjlevesque/short-sha@v5.0
         id: short-sha
         with:
           length: 7
 
       - name: Download Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: VocalShaper-${{matrix.artifacts-id}}-${{steps.short-sha.outputs.sha}}
 
@@ -307,13 +307,13 @@ jobs:
           Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Get Short SHA
-        uses: benjlevesque/short-sha@v3.0
+        uses: benjlevesque/short-sha@v5.0
         id: short-sha
         with:
           length: 7
 
       - name: Download Documentation Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: VocalShaper-docs-${{steps.short-sha.outputs.sha}}
           path: docs
@@ -339,10 +339,10 @@ jobs:
             --repo "${{github.repository}}"
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Page Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: 'docs'
 

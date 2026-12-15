@@ -153,7 +153,7 @@ jobs:
           Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -218,7 +218,7 @@ jobs:
       run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
@@ -307,14 +307,14 @@ jobs:
 
     - name: Get Short SHA
       if: ${{!cancelled()}}
-      uses: benjlevesque/short-sha@v3.0
+      uses: benjlevesque/short-sha@v5.0
       id: short-sha
       with:
         length: ${{env.sha-length}}
 
     - name: Archive vcpkg Logs
       if: ${{!cancelled()}}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: vcpkglogs-${{runner.os}}-${{runner.arch}}-${{matrix.compiler}}-${{steps.short-sha.outputs.sha}}
         path: |
@@ -350,7 +350,7 @@ jobs:
       run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
@@ -464,18 +464,18 @@ jobs:
 
     - name: Generate Artifact Attestation
       if: env.attestation == 'true' && github.event_name != 'pull_request' 
-      uses: actions/attest-build-provenance@v1
+      uses: actions/attest-build-provenance@v4
       with:
         subject-path: '${{steps.find-binary.outputs.exec_files}}'
 
     - name: Get Short SHA
-      uses: benjlevesque/short-sha@v3.0
+      uses: benjlevesque/short-sha@v5.0
       id: short-sha
       with:
         length: ${{env.sha-length}}
 
     - name: Archive Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: VocalShaper-${{matrix.cmake-preset}}-${{steps.short-sha.outputs.sha}}
         path: |
@@ -507,7 +507,7 @@ jobs:
       run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
@@ -555,14 +555,14 @@ jobs:
       run: cmake --build --preset "${{env.cmake-preset}}" --target docs
 
     - name: Get Short SHA
-      uses: benjlevesque/short-sha@v3.0
+      uses: benjlevesque/short-sha@v5.0
       id: short-sha
       with:
         length: ${{env.sha-length}}
 
     - name: Archive Documentation
       if: matrix.cmake-preset == 'windows-x64-debug'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: VocalShaper-docs-${{steps.short-sha.outputs.sha}}
         path: build/${{env.cmake-preset}}/docs/out/**
