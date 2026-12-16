@@ -1,12 +1,12 @@
-
 [CmdletBinding()]
-[ValidateSet(
-    'x64', 'amd64', 'win64', 'x86_64', 'x86-64',
-    'x86', 'win32',
-    'arm64',
-    'x86_amd64', 'x86_arm', 'x86_arm64',
-    'amd64_x86', 'amd64_arm', 'amd64_arm64'
-)]
+param(
+    [ValidateSet(
+        'x64', 'amd64', 'win64', 'x86_64', 'x86-64',
+        'x86', 'win32',
+        'arm64',
+        'x86_amd64', 'x86_arm', 'x86_arm64',
+        'amd64_x86', 'amd64_arm', 'amd64_arm64'
+    )]
     [string]$Arch = 'x64',
 
     [string]$Sdk,
