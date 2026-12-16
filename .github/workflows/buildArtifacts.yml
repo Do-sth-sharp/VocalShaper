@@ -161,7 +161,8 @@ jobs:
         id: gen-debug-build
         shell: pwsh
         run: |
-          $json = ./scripts/ci/matrix/genDebugBuildMatrix.ps1 `
+          $json = ./scripts/ci/matrix/genBuildMatrix.ps1 `
+            -BuildType 'Debug' `
             -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
             -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
             -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
@@ -178,7 +179,8 @@ jobs:
         id: gen-release-build
         shell: pwsh
         run: |
-          $json = ./scripts/ci/matrix/genReleaseBuildMatrix.ps1 `
+          $json = ./scripts/ci/matrix/genBuildMatrix.ps1 `
+            -BuildType 'Release' `
             -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
             -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
             -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
@@ -227,7 +229,12 @@ jobs:
     - name: Build Artifact
       uses: ./.github/actions/buildArtifact
       with:
-        archive-vcpkg-logs: 'true'
+        compiler: ${{ matrix.compiler }}
+        arch: ${{ matrix.arch }}
+        cmake-preset: ${{ matrix.cmake-preset }}
+        lib-path: ${{ matrix.lib-path }}
+        vcpkg-force-system-binaries: ${{ matrix.vcpkg-force-system-binaries }}
+        archive-vcpkg-logs: 'true' # Debug
 
   release-build:
     runs-on: ${{matrix.os}}
@@ -265,7 +272,12 @@ jobs:
     - name: Build Artifact
       uses: ./.github/actions/buildArtifact
       with:
-        archive-vcpkg-logs: 'false'
+        compiler: ${{ matrix.compiler }}
+        arch: ${{ matrix.arch }}
+        cmake-preset: ${{ matrix.cmake-preset }}
+        lib-path: ${{ matrix.lib-path }}
+        vcpkg-force-system-binaries: ${{ matrix.vcpkg-force-system-binaries }}
+        archive-vcpkg-logs: 'false' # Release
 
   build-docs:
     runs-on: windows-latest
@@ -297,39 +309,10 @@ jobs:
         submodules: recursive
         fetch-depth: 0
 
-    - name: Setup CMake
-      uses: lukka/get-cmake@latest
+    - name: Setup Build Environment
+      uses: ./.github/actions/setupBuildEnvironment
       with:
-        cmakeVersion: ${{env.cmake-version}}
-        ninjaVersion: ${{env.ninja-version}}
-
-#    - name: Install MSVC Toolset
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
-
-    - name: Initialize MSVC Environment
-      if: matrix.compiler == 'MSVC'
-      shell: pwsh
-      run: |
-        ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
-          -Arch ${{runner.arch}} #`
-          #-Toolset '${{env.msvc-version}}'
-
-    - name: Install vcpkg Windows
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Add NuGet Sources
-      shell: pwsh
-      run: |
-        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
-        ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
-          -FeedUrl "${{env.FEED_URL}}" `
-          -Username "${{env.USERNAME}}" `
-          -Token "${{env.PACKAGE_TOKEN}}" `
-          -UseSystemNuGet:$useSystemNuGet
+        setup-msvc: 'true'
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}

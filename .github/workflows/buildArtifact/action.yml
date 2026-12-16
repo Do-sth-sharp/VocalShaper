@@ -2,6 +2,27 @@ name: Build Artifact
 description: Configure, build and package an artifact
 
 inputs:
+  compiler:
+    description: Compiler name
+    required: true
+
+  arch:
+    description: Target architecture
+    required: true
+
+  cmake-preset:
+    description: CMake preset name
+    required: true
+
+  lib-path:
+    description: Dynamic library source path
+    required: true
+
+  vcpkg-force-system-binaries:
+    description: Force vcpkg to use system binaries
+    required: false
+    default: 'false'
+
   archive-vcpkg-logs:
     description: Archive vcpkg build logs
     required: false
@@ -10,113 +31,40 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup CMake
-      uses: lukka/get-cmake@latest
+    - name: Setup Build Environment
+      uses: ./.github/actions/setupBuildEnvironment
       with:
-        cmakeVersion: ${{ env.cmake-version }}
-        ninjaVersion: ${{ env.ninja-version }}
-
-#    - name: Install MSVC Toolset
-#      if: matrix.compiler == 'MSVC'
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Initialize MSVC Environment
-      if: matrix.compiler == 'MSVC'
-      shell: pwsh
-      run: |
-        ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
-          -Arch ${{ runner.arch }} #`
-          #-Toolset '${{env.msvc-version}}'
-
-#    - name: Initialize GCC Compiler
-#      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Initialize Clang Compiler
-      if: matrix.compiler == 'Clang' && runner.os == 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installClang.ps1 `
-        -Version '${{ env.clang-version }}' `
-        -Architecture '${{ matrix.arch }}'
-
-    - name: Install Packages Requirements on Mac
-      if: runner.os == 'macOS' && env.mac-requirements != ''
-      shell: bash
-      run: brew install ${{ env.mac-requirements }}
-
-    - name: Install Packages Requirements on Linux
-      if: runner.os == 'Linux' && env.linux-requirements != ''
-      shell: bash
-      run: |
-        sudo apt update
-        sudo apt install -y ${{ env.linux-requirements }}
-
-    - name: Install vcpkg Windows
-      if: runner.os == 'Windows'
-      working-directory: ${{ github.workspace }}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Install vcpkg Mac or Linux
-      if: runner.os == 'macOS' || runner.os == 'Linux'
-      working-directory: ${{ github.workspace }}/vcpkg
-      shell: bash
-      run: |
-        bash ./bootstrap-vcpkg.sh
-        if [[ "${{ matrix.vcpkg-force-system-binaries }}" == "true" ]]; then
-          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> "$GITHUB_ENV"
-        fi
-
-    - name: Install Mono
-      if: runner.os != 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installMono.ps1
-
-    - name: Install NuGet
-      if: runner.os != 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installNuGet.ps1
-
-    - name: Add NuGet Sources
-      shell: pwsh
-      run: |
-        $useSystemNuGet = '${{ matrix.vcpkg-force-system-binaries }}' -eq 'true'
-        ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{ env.VCPKG_EXE }}" `
-          -FeedUrl "${{ env.FEED_URL }}" `
-          -Username "${{ env.USERNAME }}" `
-          -Token "${{ env.PACKAGE_TOKEN }}" `
-          -UseSystemNuGet:$useSystemNuGet
+        compiler: ${{ inputs.compiler }}
+        arch: ${{ inputs.arch }}
+        vcpkg-force-system-binaries: ${{ inputs.vcpkg-force-system-binaries }}
 
     - name: Configure CMake
       shell: pwsh
-      run: cmake --preset "${{ matrix.cmake-preset }}"
+      run: cmake --preset "${{ inputs.cmake-preset }}"
 
     - name: Build
       shell: pwsh
-      run: cmake --build --preset "${{ matrix.cmake-preset }}" --target all
+      run: cmake --build --preset "${{ inputs.cmake-preset }}" --target all
 
     - name: Copy Dynamic Libraries
       shell: pwsh
       run: |
         ./scripts/ci/build/copyDynLib.ps1 `
-          "build/${{ matrix.cmake-preset }}/vcpkg_installed/" `
-          "${{ matrix.lib-path }}" `
-          "./build/${{ matrix.cmake-preset }}/bin"
+          "build/${{ inputs.cmake-preset }}/vcpkg_installed/" `
+          "${{ inputs.lib-path }}" `
+          "./build/${{ inputs.cmake-preset }}/bin"
 
     - name: Remove Temporary Files
       shell: pwsh
       run: ./scripts/ci/build/removeTempFiles.ps1 `
-        -DirectoryPath "./build/${{ matrix.cmake-preset }}/bin"
+        -DirectoryPath "./build/${{ inputs.cmake-preset }}/bin"
 
     - name: Find Binary Files
       id: find-binary
       shell: pwsh
       run: |
         $result = (./scripts/ci/build/findBinary.ps1 `
-          -DirectoryPath "./build/${{ matrix.cmake-preset }}/bin") | Out-String
+          -DirectoryPath "./build/${{ inputs.cmake-preset }}/bin") | Out-String
 
         "exec_files=$result" | Out-File $env:GITHUB_OUTPUT -Append
         Write-Host "Found executable and dynamic library files: $result"
@@ -136,15 +84,15 @@ runs:
     - name: Archive Artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: VocalShaper-${{ matrix.cmake-preset }}-${{ steps.short-sha.outputs.sha }}
-        path: build/${{ matrix.cmake-preset }}/bin/**
+        name: VocalShaper-${{ inputs.cmake-preset }}-${{ steps.short-sha.outputs.sha }}
+        path: build/${{ inputs.cmake-preset }}/bin/**
         compression-level: 9
 
     - name: Archive vcpkg Logs
       if: inputs.archive-vcpkg-logs == 'true' && !cancelled()
       uses: actions/upload-artifact@v7
       with:
-        name: vcpkglogs-${{ runner.os }}-${{ runner.arch }}-${{ matrix.compiler }}-${{ steps.short-sha.outputs.sha }}
+        name: vcpkglogs-${{ runner.os }}-${{ runner.arch }}-${{ inputs.compiler }}-${{ steps.short-sha.outputs.sha }}
         path: vcpkg/buildtrees/*/*.log
         retention-days: 7
         compression-level: 9
