@@ -238,7 +238,7 @@ jobs:
       if: matrix.compiler == 'MSVC'
       shell: pwsh
       run: |
-        ./scripts/ci/setupMSVCDevCmd.ps1 `
+        ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
           -Arch ${{runner.arch}} #`
           #-Toolset '${{env.msvc-version}}'
 
@@ -371,7 +371,7 @@ jobs:
       if: matrix.compiler == 'MSVC'
       shell: pwsh
       run: |
-        ./scripts/ci/setupMSVCDevCmd.ps1 `
+        ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
           -Arch ${{runner.arch}} #`
           #-Toolset '${{env.msvc-version}}'
 
@@ -528,7 +528,7 @@ jobs:
       if: matrix.compiler == 'MSVC'
       shell: pwsh
       run: |
-        ./scripts/ci/setupMSVCDevCmd.ps1 `
+        ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
           -Arch ${{runner.arch}} #`
           #-Toolset '${{env.msvc-version}}'
 
