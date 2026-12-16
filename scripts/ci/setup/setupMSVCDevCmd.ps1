@@ -116,7 +116,7 @@ function Find-WithVswhere {
             '-property', 'installationPath'
         )
 
-        Write-Info "Running vswhere: $($arguments -join ' ')"
+        Write-Host "Running vswhere: $($arguments -join ' ')"
 
         $output = @(& $vswhere.Source @arguments 2>&1)
         $exitCode = $LASTEXITCODE
@@ -133,14 +133,14 @@ function Find-WithVswhere {
             Select-Object -First 1
 
         if (-not $installationPath) {
-            Write-Info 'vswhere returned no installation path'
+            Write-Host 'vswhere returned no installation path'
             return $null
         }
 
         $result = Join-Path $installationPath $Pattern
 
-        Write-Info "vswhere installation path: $installationPath"
-        Write-Info "Checking vcvars path: $result"
+        Write-Host "vswhere installation path: $installationPath"
+        Write-Host "Checking vcvars path: $result"
 
         return $result
     }
@@ -176,11 +176,11 @@ function Find-Vcvarsall {
         -VersionArguments $versionArguments
 
     if ($path -and (Test-Path -LiteralPath $path)) {
-        Write-Info "Found with vswhere: $path"
+        Write-Host "Found with vswhere: $path"
         return $path
     }
 
-    Write-Info 'Not found with vswhere'
+    Write-Host 'Not found with vswhere'
 
     # Try standard installation locations.
     $years = if ($VsVersion) {
@@ -204,17 +204,17 @@ function Find-Vcvarsall {
                 $path = Join-Path $programFiles `
                     "Microsoft Visual Studio\$directoryVersion\$edition\VC\Auxiliary\Build\vcvarsall.bat"
 
-                Write-Info "Trying standard location: $path"
+                Write-Host "Trying standard location: $path"
 
                 if (Test-Path -LiteralPath $path) {
-                    Write-Info "Found standard location: $path"
+                    Write-Host "Found standard location: $path"
                     return $path
                 }
             }
         }
     }
 
-    Write-Info 'Not found in standard locations'
+    Write-Host 'Not found in standard locations'
 
     # Special case for Visual Studio 2015.
     if ($PROGRAM_FILES_X86) {
@@ -222,11 +222,11 @@ function Find-Vcvarsall {
             'Microsoft Visual C++ Build Tools\vcbuildtools.bat'
 
         if (Test-Path -LiteralPath $path) {
-            Write-Info "Found VS 2015: $path"
+            Write-Host "Found VS 2015: $path"
             return $path
         }
 
-        Write-Info "Not found in VS 2015 location: $path"
+        Write-Host "Not found in VS 2015 location: $path"
     }
 
     throw 'Microsoft Visual Studio not found'
@@ -319,7 +319,7 @@ function Invoke-Vcvarsall {
             [System.Text.UTF8Encoding]::new($false)
         )
 
-        Write-Info "Executing vcvarsall: `"$Vcvarsall`" $argumentString"
+        Write-Host "Executing vcvarsall: `"$Vcvarsall`" $argumentString"
 
         $process = Start-Process `
             -FilePath $env:ComSpec `
@@ -421,7 +421,7 @@ function Setup-MsvcDevCmd {
     )
 
     if ($env:OS -ne 'Windows_NT') {
-        Write-Info 'This is not a Windows virtual environment, bye!'
+        Write-Host 'This is not a Windows virtual environment, bye!'
         return
     }
     
@@ -480,7 +480,7 @@ function Setup-MsvcDevCmd {
 
     $vcvarsall = Find-Vcvarsall $VsVersion
 
-    Write-Info "vcvars command-line: `"$vcvarsall`" $($arguments -join ' ')"
+    Write-Host "vcvars command-line: `"$vcvarsall`" $($arguments -join ' ')"
 
     # Run vcvarsall and capture the environment before and after execution.
     $result = Invoke-Vcvarsall `
@@ -503,7 +503,7 @@ function Setup-MsvcDevCmd {
         }
 
         if (-not $oldExists -or $newValue -cne $oldValue) {
-            Write-Info "Setting $name"
+            Write-Host "Setting $name"
 
             # Remove duplicate entries from PATH-like variables.
             if (Test-PathVariable $name) {
@@ -522,7 +522,7 @@ function Setup-MsvcDevCmd {
 
     Write-Host '::endgroup::'
 
-    Write-Info 'Configured Developer Command Prompt'
+    Write-Host 'Configured Developer Command Prompt'
 }
 
 # Script entry point.
