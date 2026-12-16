@@ -335,7 +335,6 @@ jobs:
         length: ${{env.sha-length}}
 
     - name: Archive Documentation
-      if: matrix.cmake-preset == 'windows-x64-debug'
       uses: actions/upload-artifact@v7
       with:
         name: VocalShaper-docs-${{steps.short-sha.outputs.sha}}
