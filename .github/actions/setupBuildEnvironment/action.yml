@@ -1,0 +1,108 @@
+name: Setup Build Environment
+description: Initialize compilers, build tools and dependencies
+
+inputs:
+  compiler:
+    description: Compiler name
+    required: false
+    default: ''
+
+  arch:
+    description: Target architecture
+    required: false
+    default: ''
+
+  target-os:
+    description: Target operating system
+    required: false
+    default: ''
+
+  vcpkg-force-system-binaries:
+    description: Force vcpkg to use system binaries
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup CMake
+      uses: lukka/get-cmake@latest
+      with:
+        cmakeVersion: ${{ env.cmake-version }}
+        ninjaVersion: ${{ env.ninja-version }}
+
+    # - name: Install MSVC Toolset
+    #   if: inputs.compiler == 'MSVC'
+    #   shell: pwsh
+    #   run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{ env.msvc-version }}' -Architecture '${{ inputs.arch }}'
+
+    - name: Initialize MSVC Environment
+      if: inputs.compiler == 'MSVC'
+      shell: pwsh
+      run: |
+        ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
+          -Arch ${{ inputs.arch }} #`
+          #-Toolset '${{ env.msvc-version }}'
+
+    # - name: Initialize GCC Compiler
+    #   if: inputs.compiler == 'GCC' || (inputs.compiler == 'Clang' && runner.os == 'Linux')
+    #   shell: pwsh
+    #   run: ./scripts/ci/setup/installGCC.ps1 -Version '${{ env.gcc-version }}' -Architecture '${{ inputs.arch }}'
+
+    - name: Initialize Clang Compiler
+      if: inputs.compiler == 'Clang' && runner.os == 'Windows'
+      shell: pwsh
+      run: ./scripts/ci/setup/installClang.ps1 `
+        -Version '${{ env.clang-version }}' `
+        -Architecture '${{ inputs.arch }}'
+
+    - name: Install Packages Requirements on Mac
+      if: runner.os == 'macOS' && env.mac-requirements != ''
+      shell: bash
+      run: brew install ${{ env.mac-requirements }}
+
+    - name: Install Packages Requirements on Linux
+      if: runner.os == 'Linux' && env.linux-requirements != ''
+      shell: bash
+      run: |
+        sudo apt update
+        sudo apt install -y ${{ env.linux-requirements }}
+
+    - name: Configure vcpkg System Binaries
+      if: inputs.vcpkg-force-system-binaries == 'true'
+      shell: pwsh
+      run: |
+        "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $env:GITHUB_ENV
+
+    - name: Install vcpkg Windows
+      if: runner.os == 'Windows'
+      working-directory: ${{ github.workspace }}/vcpkg
+      shell: cmd
+      run: .\bootstrap-vcpkg.bat
+
+    - name: Install vcpkg Mac or Linux
+      if: runner.os == 'macOS' || runner.os == 'Linux'
+      working-directory: ${{ github.workspace }}/vcpkg
+      shell: bash
+      run: bash ./bootstrap-vcpkg.sh
+
+    - name: Install Mono
+      if: runner.os != 'Windows'
+      shell: pwsh
+      run: ./scripts/ci/setup/installMono.ps1
+
+    - name: Install NuGet
+      if: runner.os != 'Windows'
+      shell: pwsh
+      run: ./scripts/ci/setup/installNuGet.ps1
+
+    - name: Add NuGet Sources
+      shell: pwsh
+      run: |
+        $useSystemNuGet = '${{ inputs.vcpkg-force-system-binaries }}' -eq 'true'
+        ./scripts/ci/setup/addNuGetSource.ps1 `
+          -VcpkgExe "${{ env.VCPKG_EXE }}" `
+          -FeedUrl "${{ env.FEED_URL }}" `
+          -Username "${{ env.USERNAME }}" `
+          -Token "${{ env.PACKAGE_TOKEN }}" `
+          -UseSystemNuGet:$useSystemNuGet

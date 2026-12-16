@@ -142,8 +142,8 @@ jobs:
   setup-matrix:
     runs-on: ubuntu-latest
     outputs:
-      prepare-matrix: ${{steps.gen-prepare.outputs.prepare-matrix}}
-      build-matrix: ${{steps.gen-build.outputs.build-matrix}}
+      debug-build-matrix: ${{steps.gen-debug-build.outputs.debug-build-matrix}}
+      release-build-matrix: ${{steps.gen-release-build.outputs.release-build-matrix}}
 
     steps:
       - name: Clean Workspace
@@ -153,32 +153,16 @@ jobs:
           Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Generate prepare-package matrix
-        id: gen-prepare
-        shell: pwsh
-        run: |
-          $json = ./scripts/ci/matrix/genPrepareMatrix.ps1 `
-            -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
-            -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
-            -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
-            -EnableWindowsLLVMArm64  '${{env.enable-windows-arm64-llvm}}' `
-            -EnableMacosLLVMArm64    '${{env.enable-macos-arm64-llvm}}' `
-            -EnableMacosLLVMX64      '${{env.enable-macos-x64-llvm}}' `
-            -EnableLinuxGCCX64       '${{env.enable-linux-x64-gcc}}' `
-            -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
-            -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
-            -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
-          "prepare-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-
-      - name: Generate build matrix
-        id: gen-build
+      - name: Generate debug build matrix
+        id: gen-debug-build
         shell: pwsh
         run: |
           $json = ./scripts/ci/matrix/genBuildMatrix.ps1 `
+            -BuildType 'Debug' `
             -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
             -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
             -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
@@ -189,148 +173,35 @@ jobs:
             -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
             -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
             -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
-          "build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "debug-build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-  prepare-package:
+      - name: Generate release build matrix
+        id: gen-release-build
+        shell: pwsh
+        run: |
+          $json = ./scripts/ci/matrix/genBuildMatrix.ps1 `
+            -BuildType 'Release' `
+            -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
+            -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
+            -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
+            -EnableWindowsLLVMArm64  '${{env.enable-windows-arm64-llvm}}' `
+            -EnableMacosLLVMArm64    '${{env.enable-macos-arm64-llvm}}' `
+            -EnableMacosLLVMX64      '${{env.enable-macos-x64-llvm}}' `
+            -EnableLinuxGCCX64       '${{env.enable-linux-x64-gcc}}' `
+            -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
+            -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
+            -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
+          "release-build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+  debug-build:
+    runs-on: ${{matrix.os}}
     needs: [setup-matrix]
-    if: needs.setup-matrix.outputs.prepare-matrix != '[]'
-    runs-on: ${{matrix.os}}
+    if: needs.setup-matrix.outputs.debug-build-matrix != '[]'
 
     strategy:
       fail-fast: false
       matrix:
-        include: ${{fromJSON(needs.setup-matrix.outputs.prepare-matrix)}}
-
-    permissions:
-      id-token: write
-      contents: read
-      packages: write
-
-    steps:
-    - name: Clean Workspace
-      working-directory: ${{github.workspace}}
-      shell: pwsh
-      run: |
-        Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
-
-    - name: Configure Git to rewrite SSH URLs to HTTPS
-      shell: pwsh
-      run: git config --global url."https://github.com/".insteadOf "git@github.com:"
-
-    - name: Checkout
-      uses: actions/checkout@v4
-      with:
-        submodules: recursive
-        fetch-depth: 0
-
-    - name: Setup CMake
-      uses: lukka/get-cmake@latest
-      with:
-        cmakeVersion: ${{env.cmake-version}}
-        ninjaVersion: ${{env.ninja-version}}
-
-#    - name: Install MSVC Toolset
-#      if: matrix.compiler == 'MSVC'
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Initialize MSVC Environment
-      if: matrix.compiler == 'MSVC'
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: ${{runner.arch}}
-        #toolset: ${{env.msvc-version}}
-
-#    - name: Initialize GCC Compiler
-#      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Initialize Clang Compiler
-      if: matrix.compiler == 'Clang' && runner.os == 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Install Packages Requirements on Mac
-      if: runner.os == 'macOS' && env.mac-requirements != ''
-      shell: bash
-      run: brew install ${{env.mac-requirements}}
-
-    - name: Install Packages Requirements on Linux
-      if: runner.os == 'Linux' && env.linux-requirements != ''
-      shell: bash
-      run: |
-        sudo apt update
-        sudo apt install -y ${{env.linux-requirements}}
-
-    - name: Install vcpkg Windows
-      if: runner.os == 'Windows'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Install vcpkg Mac or Linux
-      if: runner.os == 'macOS' || runner.os == 'Linux'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: bash
-      run: |
-        bash ./bootstrap-vcpkg.sh
-        if [[ "${{matrix.vcpkg-force-system-binaries}}" == "true" ]]; then
-          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
-        fi
-
-    - name: Install Mono
-      if: runner.os != 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installMono.ps1
-
-    - name: Install NuGet
-      if: runner.os != 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installNuGet.ps1
-
-    - name: Add NuGet Sources
-      shell: pwsh
-      run: |
-        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
-        ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
-          -FeedUrl "${{env.FEED_URL}}" `
-          -Username "${{env.USERNAME}}" `
-          -Token "${{env.PACKAGE_TOKEN}}" `
-          -UseSystemNuGet:$useSystemNuGet
-
-    - name: Install Packages (Via CMake Configuration)
-      working-directory: ${{github.workspace}}
-      shell: pwsh
-      run: cmake --preset "${{matrix.cmake-preset}}"
-
-    - name: Get Short SHA
-      if: ${{!cancelled()}}
-      uses: benjlevesque/short-sha@v3.0
-      id: short-sha
-      with:
-        length: ${{env.sha-length}}
-
-    - name: Archive vcpkg Logs
-      if: ${{!cancelled()}}
-      uses: actions/upload-artifact@v4
-      with:
-        name: vcpkglogs-${{runner.os}}-${{runner.arch}}-${{matrix.compiler}}-${{steps.short-sha.outputs.sha}}
-        path: |
-          vcpkg/buildtrees/*/*.log
-        retention-days: 7
-        compression-level: 9
-
-  build:
-    runs-on: ${{matrix.os}}
-    needs: [setup-matrix, prepare-package]
-    if: needs.setup-matrix.outputs.build-matrix != '[]'
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{fromJSON(needs.setup-matrix.outputs.build-matrix)}}
+        include: ${{fromJSON(needs.setup-matrix.outputs.debug-build-matrix)}}
 
     permissions:
       id-token: write
@@ -350,141 +221,69 @@ jobs:
       run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
 
-    - name: Setup CMake
-      uses: lukka/get-cmake@latest
+    - name: Build Artifact
+      uses: ./.github/actions/buildArtifact
       with:
-        cmakeVersion: ${{env.cmake-version}}
-        ninjaVersion: ${{env.ninja-version}}
+        compiler: ${{ matrix.compiler }}
+        arch: ${{ matrix.arch }}
+        target-os: ${{ matrix.target-os }}
+        cmake-preset: ${{ matrix.cmake-preset }}
+        lib-path: ${{ matrix.lib-path }}
+        vcpkg-force-system-binaries: ${{ matrix.vcpkg-force-system-binaries }}
+        archive-vcpkg-logs: 'true' # Debug
 
-#    - name: Install MSVC Toolset
-#      if: matrix.compiler == 'MSVC'
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture '${{matrix.arch}}'
+  release-build:
+    runs-on: ${{matrix.os}}
+    needs: [setup-matrix, debug-build]
+    if: needs.setup-matrix.outputs.release-build-matrix != '[]'
 
-    - name: Initialize MSVC Environment
-      if: matrix.compiler == 'MSVC'
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: ${{runner.arch}}
-        #toolset: ${{env.msvc-version}}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{fromJSON(needs.setup-matrix.outputs.release-build-matrix)}}
 
-#    - name: Initialize GCC Compiler
-#      if: matrix.compiler == 'GCC' || (matrix.compiler == 'Clang' && runner.os == 'Linux')
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installGCC.ps1 -Version '${{env.gcc-version}}' -Architecture '${{matrix.arch}}'
+    permissions:
+      id-token: write
+      contents: read
+      packages: write
+      attestations: write
 
-    - name: Initialize Clang Compiler
-      if: matrix.compiler == 'Clang' && runner.os == 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installClang.ps1 -Version '${{env.clang-version}}' -Architecture '${{matrix.arch}}'
-
-    - name: Install Packages Requirements on Mac
-      if: runner.os == 'macOS' && env.mac-requirements != ''
-      shell: bash
-      run: brew install ${{env.mac-requirements}}
-
-    - name: Install Packages Requirements on Linux
-      if: runner.os == 'Linux' && env.linux-requirements != ''
-      shell: bash
-      run: |
-        sudo apt update
-        sudo apt install -y ${{env.linux-requirements}}
-
-    - name: Install vcpkg Windows
-      if: runner.os == 'Windows'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Install vcpkg Mac or Linux
-      if: runner.os == 'macOS' || runner.os == 'Linux'
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: bash
-      run: |
-        bash ./bootstrap-vcpkg.sh
-        if [[ "${{matrix.vcpkg-force-system-binaries}}" == "true" ]]; then
-          echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $GITHUB_ENV
-        fi
-
-    - name: Install Mono
-      if: runner.os != 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installMono.ps1
-
-    - name: Install NuGet
-      if: runner.os != 'Windows'
-      shell: pwsh
-      run: ./scripts/ci/setup/installNuGet.ps1
-
-    - name: Add NuGet Sources
-      shell: pwsh
-      run: |
-        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
-        ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
-          -FeedUrl "${{env.FEED_URL}}" `
-          -Username "${{env.USERNAME}}" `
-          -Token "${{env.PACKAGE_TOKEN}}" `
-          -UseSystemNuGet:$useSystemNuGet
-
-    - name: Configure CMake
-      working-directory: ${{github.workspace}}
-      shell: pwsh
-      run: cmake --preset "${{matrix.cmake-preset}}"
-
-    - name: Build
-      working-directory: ${{github.workspace}}
-      shell: pwsh
-      run: cmake --build --preset "${{matrix.cmake-preset}}" --target all
-
-    - name: Copy Dynamic Librarys
-      working-directory: ${{github.workspace}}
-      shell: pwsh
-      run: ./scripts/ci/build/copyDynLib.ps1 "build/${{matrix.cmake-preset}}/vcpkg_installed/" "${{matrix.lib-path}}" "./build/${{matrix.cmake-preset}}/bin"
-
-    - name: Remove Temporary Files
-      working-directory: ${{github.workspace}}
-      shell: pwsh
-      run: ./scripts/ci/build/removeTempFiles.ps1 -DirectoryPath "./build/${{matrix.cmake-preset}}/bin"
-
-    - name: Find Binary Files
-      id: find-binary
+    steps:
+    - name: Clean Workspace
       working-directory: ${{github.workspace}}
       shell: pwsh
       run: |
-        $result = (./scripts/ci/build/findBinary.ps1 -DirectoryPath "./build/${{matrix.cmake-preset}}/bin") | Out-String
-        $outputString = "exec_files=$result"
-        $outputString | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-        Write-Host "Found executable and dynamic library files: $result"
+        Remove-Item "*" -Recurse -Force -ErrorAction SilentlyContinue
 
-    - name: Generate Artifact Attestation
-      if: env.attestation == 'true' && github.event_name != 'pull_request' 
-      uses: actions/attest-build-provenance@v1
-      with:
-        subject-path: '${{steps.find-binary.outputs.exec_files}}'
+    - name: Configure Git to rewrite SSH URLs to HTTPS
+      shell: pwsh
+      run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
-    - name: Get Short SHA
-      uses: benjlevesque/short-sha@v3.0
-      id: short-sha
+    - name: Checkout
+      uses: actions/checkout@v7
       with:
-        length: ${{env.sha-length}}
+        submodules: recursive
+        fetch-depth: 0
 
-    - name: Archive Artifacts
-      uses: actions/upload-artifact@v4
+    - name: Build Artifact
+      uses: ./.github/actions/buildArtifact
       with:
-        name: VocalShaper-${{matrix.cmake-preset}}-${{steps.short-sha.outputs.sha}}
-        path: |
-          build/${{matrix.cmake-preset}}/bin/**
-        compression-level: 9
+        compiler: ${{ matrix.compiler }}
+        arch: ${{ matrix.arch }}
+        target-os: ${{ matrix.target-os }}
+        cmake-preset: ${{ matrix.cmake-preset }}
+        lib-path: ${{ matrix.lib-path }}
+        vcpkg-force-system-binaries: ${{ matrix.vcpkg-force-system-binaries }}
+        archive-vcpkg-logs: 'false' # Release
 
   build-docs:
     runs-on: windows-latest
-    needs: [prepare-package]
+    needs: [debug-build]
 
     env:
       cmake-preset: windows-x64-msvc-debug
@@ -507,42 +306,17 @@ jobs:
       run: git config --global url."https://github.com/".insteadOf "git@github.com:"
 
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: recursive
         fetch-depth: 0
 
-    - name: Setup CMake
-      uses: lukka/get-cmake@latest
+    - name: Setup Build Environment
+      uses: ./.github/actions/setupBuildEnvironment
       with:
-        cmakeVersion: ${{env.cmake-version}}
-        ninjaVersion: ${{env.ninja-version}}
-
-#    - name: Install MSVC Toolset
-#      shell: pwsh
-#      run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{env.msvc-version}}' -Architecture 'x64'
-
-    - name: Initialize MSVC Environment
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: ${{runner.arch}}
-        #toolset: ${{env.msvc-version}}
-
-    - name: Install vcpkg Windows
-      working-directory: ${{github.workspace}}/vcpkg
-      shell: cmd
-      run: .\bootstrap-vcpkg.bat
-
-    - name: Add NuGet Sources
-      shell: pwsh
-      run: |
-        $useSystemNuGet = '${{matrix.vcpkg-force-system-binaries}}' -eq 'true'
-        ./scripts/ci/setup/addNuGetSource.ps1 `
-          -VcpkgExe "${{env.VCPKG_EXE}}" `
-          -FeedUrl "${{env.FEED_URL}}" `
-          -Username "${{env.USERNAME}}" `
-          -Token "${{env.PACKAGE_TOKEN}}" `
-          -UseSystemNuGet:$useSystemNuGet
+        compiler: 'MSVC'
+        arch: 'x64'
+        target-os: 'Windows'
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}
@@ -555,14 +329,13 @@ jobs:
       run: cmake --build --preset "${{env.cmake-preset}}" --target docs
 
     - name: Get Short SHA
-      uses: benjlevesque/short-sha@v3.0
+      uses: benjlevesque/short-sha@v5.0
       id: short-sha
       with:
         length: ${{env.sha-length}}
 
     - name: Archive Documentation
-      if: matrix.cmake-preset == 'windows-x64-debug'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: VocalShaper-docs-${{steps.short-sha.outputs.sha}}
         path: build/${{env.cmake-preset}}/docs/out/**

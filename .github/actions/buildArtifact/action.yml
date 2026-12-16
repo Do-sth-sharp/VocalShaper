@@ -1,0 +1,103 @@
+name: Build Artifact
+description: Configure, build and package an artifact
+
+inputs:
+  compiler:
+    description: Compiler name
+    required: true
+
+  arch:
+    description: Target architecture
+    required: true
+
+  target-os:
+    description: Target operating system
+    required: true
+
+  cmake-preset:
+    description: CMake preset name
+    required: true
+
+  lib-path:
+    description: Dynamic library source path
+    required: true
+
+  vcpkg-force-system-binaries:
+    description: Force vcpkg to use system binaries
+    required: false
+    default: 'false'
+
+  archive-vcpkg-logs:
+    description: Archive vcpkg build logs
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Build Environment
+      uses: ./.github/actions/setupBuildEnvironment
+      with:
+        compiler: ${{ inputs.compiler }}
+        arch: ${{ inputs.arch }}
+        target-os: ${{ inputs.target-os }}
+        vcpkg-force-system-binaries: ${{ inputs.vcpkg-force-system-binaries }}
+
+    - name: Configure CMake
+      shell: pwsh
+      run: cmake --preset "${{ inputs.cmake-preset }}"
+
+    - name: Build
+      shell: pwsh
+      run: cmake --build --preset "${{ inputs.cmake-preset }}" --target all
+
+    - name: Copy Dynamic Libraries
+      shell: pwsh
+      run: |
+        ./scripts/ci/build/copyDynLib.ps1 `
+          "build/${{ inputs.cmake-preset }}/vcpkg_installed/" `
+          "${{ inputs.lib-path }}" `
+          "./build/${{ inputs.cmake-preset }}/bin"
+
+    - name: Remove Temporary Files
+      shell: pwsh
+      run: ./scripts/ci/build/removeTempFiles.ps1 `
+        -DirectoryPath "./build/${{ inputs.cmake-preset }}/bin"
+
+    - name: Find Binary Files
+      id: find-binary
+      shell: pwsh
+      run: |
+        $result = (./scripts/ci/build/findBinary.ps1 `
+          -DirectoryPath "./build/${{ inputs.cmake-preset }}/bin") | Out-String
+
+        "exec_files=$result" | Out-File $env:GITHUB_OUTPUT -Append
+        Write-Host "Found executable and dynamic library files: $result"
+
+    - name: Generate Artifact Attestation
+      if: env.attestation == 'true' && github.event_name != 'pull_request'
+      uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: ${{ steps.find-binary.outputs.exec_files }}
+
+    - name: Get Short SHA
+      uses: benjlevesque/short-sha@v5.0
+      id: short-sha
+      with:
+        length: ${{ env.sha-length }}
+
+    - name: Archive Artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: VocalShaper-${{ inputs.cmake-preset }}-${{ steps.short-sha.outputs.sha }}
+        path: build/${{ inputs.cmake-preset }}/bin/**
+        compression-level: 9
+
+    - name: Archive vcpkg Logs
+      if: inputs.archive-vcpkg-logs == 'true' && !cancelled()
+      uses: actions/upload-artifact@v7
+      with:
+        name: vcpkglogs-${{ inputs.target-os }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ steps.short-sha.outputs.sha }}
+        path: vcpkg/buildtrees/*/*.log
+        retention-days: 7
+        compression-level: 9
