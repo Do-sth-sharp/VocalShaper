@@ -1,4 +1,25 @@
-#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [ValidateSet(
+        'x64', 'amd64', 'win64', 'x86_64', 'x86-64',
+        'x86', 'win32',
+        'x86_amd64', 'x86_arm', 'x86_arm64',
+        'amd64_x86', 'amd64_arm', 'amd64_arm64'
+    )]
+    [string]$Arch = 'x64',
+
+    [string]$Sdk,
+
+    [string]$Toolset,
+
+    [ValidateSet('true', 'false')]
+    [string]$Uwp = 'false',
+
+    [ValidateSet('true', 'false')]
+    [string]$Spectre = 'false',
+
+    [string]$VsVersion
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -345,29 +366,6 @@ function Setup-MsvcDevCmd {
 }
 
 # Script entry point.
-[CmdletBinding()]
-param(
-    [ValidateSet(
-        'x64', 'amd64', 'win64', 'x86_64', 'x86-64',
-        'x86', 'win32',
-        'x86_amd64', 'x86_arm', 'x86_arm64',
-        'amd64_x86', 'amd64_arm', 'amd64_arm64'
-    )]
-    [string]$Arch = 'x64',
-
-    [string]$Sdk,
-
-    [string]$Toolset,
-
-    [ValidateSet('true', 'false')]
-    [string]$Uwp = 'false',
-
-    [ValidateSet('true', 'false')]
-    [string]$Spectre = 'false',
-
-    [string]$VsVersion
-)
-
 Setup-MsvcDevCmd `
     -Arch $Arch `
     -Sdk $Sdk `
