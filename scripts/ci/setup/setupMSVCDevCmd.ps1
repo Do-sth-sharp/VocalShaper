@@ -25,9 +25,10 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $EDITIONS = @('Enterprise', 'Professional', 'Community', 'BuildTools')
-$YEARS = @('2022', '2019', '2017')
+$YEARS = @('2026', '2022', '2019', '2017')
 
 $VsYearVersion = @{
+    '2026' = '18.0'
     '2022' = '17.0'
     '2019' = '16.0'
     '2017' = '15.0'
@@ -191,8 +192,16 @@ function Find-Vcvarsall {
     foreach ($programFiles in $PROGRAM_FILES) {
         foreach ($year in $years) {
             foreach ($edition in $EDITIONS) {
+                # The directory version is usually the same as the year, except for Visual Studio 2026.
+                $directoryVersion = if ($year -eq '2026') {
+                    '18'
+                }
+                else {
+                    $year
+                }
+
                 $path = Join-Path $programFiles `
-                    "Microsoft Visual Studio\$year\$edition\VC\Auxiliary\Build\vcvarsall.bat"
+                    "Microsoft Visual Studio\$directoryVersion\$edition\VC\Auxiliary\Build\vcvarsall.bat"
 
                 Write-Info "Trying standard location: $path"
 
