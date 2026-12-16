@@ -1,11 +1,12 @@
+
 [CmdletBinding()]
-param(
-    [ValidateSet(
-        'x64', 'amd64', 'win64', 'x86_64', 'x86-64',
-        'x86', 'win32',
-        'x86_amd64', 'x86_arm', 'x86_arm64',
-        'amd64_x86', 'amd64_arm', 'amd64_arm64'
-    )]
+[ValidateSet(
+    'x64', 'amd64', 'win64', 'x86_64', 'x86-64',
+    'x86', 'win32',
+    'arm64',
+    'x86_amd64', 'x86_arm', 'x86_arm64',
+    'amd64_x86', 'amd64_arm', 'amd64_arm64'
+)]
     [string]$Arch = 'x64',
 
     [string]$Sdk,
@@ -35,6 +36,7 @@ $VsYearVersion = @{
 }
 
 $PROGRAM_FILES_X86 = ${env:ProgramFiles(x86)}
+
 $PROGRAM_FILES = @(
     ${env:ProgramFiles(x86)}
     $env:ProgramFiles
@@ -49,13 +51,17 @@ function Write-Info {
     Write-Host "::notice::$Message"
 }
 
-function Write-Warning {
+function Write-ActionWarning {
     param([string]$Message)
     Write-Host "::warning::$Message"
 }
 
 function ConvertTo-VsVersionNumber {
     param([string]$VsVersion)
+
+    if (-not $VsVersion) {
+        return $null
+    }
 
     if ($VsVersion -in $VsYearVersion.Values) {
         return $VsVersion
@@ -87,41 +93,60 @@ function ConvertTo-VsYear {
 function Find-WithVswhere {
     param(
         [string]$Pattern,
-        [string]$VersionPattern
+
+        [string[]]$VersionArguments = @()
     )
 
     try {
-        $vswhere = Get-Command vswhere.exe -ErrorAction SilentlyContinue
-
-        if (-not $vswhere -and $VSWHERE_PATH) {
-            $candidate = Join-Path $VSWHERE_PATH 'vswhere.exe'
-            if (Test-Path $candidate) {
-                $vswhere = Get-Item $candidate
-            }
-        }
+        # Resolve vswhere through PATH, just like the original Node.js
+        # implementation. The standard installer directory is added
+        # to PATH before this function is called.
+        $vswhere = Get-Command vswhere.exe `
+            -CommandType Application `
+            -ErrorAction SilentlyContinue
 
         if (-not $vswhere) {
+            Write-ActionWarning 'vswhere.exe not found in PATH'
             return $null
         }
 
         $arguments = @(
             '-products', '*'
-        ) + $VersionPattern.Split(' ') + @(
-            '-prerelease'
+        ) + $VersionArguments + @(
+            '-prerelease',
             '-property', 'installationPath'
         )
 
-        $installationPath = & $vswhere.Source @arguments 2>$null |
-            Select-Object -First 1
+        Write-Info "Running vswhere: $($arguments -join ' ')"
 
-        if ($LASTEXITCODE -ne 0 -or -not $installationPath) {
+        $output = @(& $vswhere.Source @arguments 2>&1)
+        $exitCode = $LASTEXITCODE
+
+        if ($exitCode -ne 0) {
+            Write-ActionWarning "vswhere exited with code $exitCode"
+            Write-ActionWarning ($output -join "`n")
             return $null
         }
 
-        return Join-Path $installationPath $Pattern
+        $installationPath = $output |
+            ForEach-Object { "$_".Trim() } |
+            Where-Object { $_ } |
+            Select-Object -First 1
+
+        if (-not $installationPath) {
+            Write-Info 'vswhere returned no installation path'
+            return $null
+        }
+
+        $result = Join-Path $installationPath $Pattern
+
+        Write-Info "vswhere installation path: $installationPath"
+        Write-Info "Checking vcvars path: $result"
+
+        return $result
     }
     catch {
-        Write-Warning "vswhere failed: $_"
+        Write-ActionWarning "vswhere failed: $_"
         return $null
     }
 }
@@ -132,22 +157,26 @@ function Find-Vcvarsall {
     $versionNumber = ConvertTo-VsVersionNumber $VsVersion
 
     if ($versionNumber) {
-        $upperBound = $versionNumber.Split('.')[0] + '.9'
-        $versionPattern = @(
-            '-version'
-            "`"$versionNumber,$upperBound`""
+        $majorVersion = $versionNumber.Split('.')[0]
+        $upperBound = "$majorVersion.9"
+
+        # -version and its version range must be separate arguments.
+        # Do not embed literal quote characters in the arguments.
+        $versionArguments = @(
+            '-version',
+            "$versionNumber,$upperBound"
         )
     }
     else {
-        $versionPattern = @('-latest')
+        $versionArguments = @('-latest')
     }
 
     # Try vswhere first.
     $path = Find-WithVswhere `
         -Pattern 'VC\Auxiliary\Build\vcvarsall.bat' `
-        -VersionPattern ($versionPattern -join ' ')
+        -VersionArguments $versionArguments
 
-    if ($path -and (Test-Path $path)) {
+    if ($path -and (Test-Path -LiteralPath $path)) {
         Write-Info "Found with vswhere: $path"
         return $path
     }
@@ -170,7 +199,7 @@ function Find-Vcvarsall {
 
                 Write-Info "Trying standard location: $path"
 
-                if (Test-Path $path) {
+                if (Test-Path -LiteralPath $path) {
                     Write-Info "Found standard location: $path"
                     return $path
                 }
@@ -185,7 +214,7 @@ function Find-Vcvarsall {
         $path = Join-Path $PROGRAM_FILES_X86 `
             'Microsoft Visual C++ Build Tools\vcbuildtools.bat'
 
-        if (Test-Path $path) {
+        if (Test-Path -LiteralPath $path) {
             Write-Info "Found VS 2015: $path"
             return $path
         }
@@ -200,9 +229,9 @@ function Test-PathVariable {
     param([string]$Name)
 
     return $Name.ToUpperInvariant() -in @(
-        'PATH'
-        'INCLUDE'
-        'LIB'
+        'PATH',
+        'INCLUDE',
+        'LIB',
         'LIBPATH'
     )
 }
@@ -223,25 +252,155 @@ function Remove-DuplicatePathEntries {
     return $result -join ';'
 }
 
+function ConvertFrom-EnvironmentLines {
+    param([string[]]$Lines)
+
+    $environment = @{}
+
+    foreach ($line in $Lines) {
+        # Ignore cmd.exe pseudo environment variables such as =C:=...
+        if ($line -match '^([^=]+)=(.*)$') {
+            $environment[$Matches[1]] = $Matches[2]
+        }
+    }
+
+    return $environment
+}
+
 function Invoke-Vcvarsall {
     param(
         [string]$Vcvarsall,
         [string[]]$Arguments
     )
 
-    # Capture the environment before and after vcvarsall.bat.
-    # cmd.exe is required because vcvarsall.bat modifies its process environment.
-
-    $command = 'call "{0}" {1} >nul && set' -f `
-        $Vcvarsall, ($Arguments -join ' ')
-
-    $output = & $env:ComSpec /d /s /c $command 2>&1
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "vcvarsall.bat failed with exit code $LASTEXITCODE`n$($output -join "`n")"
+    # Prevent command injection through user-supplied arguments.
+    foreach ($argument in $Arguments) {
+        if ($argument -match '[\r\n&|<>^%!"]') {
+            throw "Invalid vcvarsall argument: $argument"
+        }
     }
 
-    return $output
+    $tempDirectory = Join-Path $env:TEMP (
+        'setup-msvc-' + [guid]::NewGuid().ToString('N')
+    )
+
+    New-Item -ItemType Directory -Path $tempDirectory -Force |
+        Out-Null
+
+    $beforeFile = Join-Path $tempDirectory 'before.txt'
+    $afterFile = Join-Path $tempDirectory 'after.txt'
+    $cmdFile = Join-Path $tempDirectory 'setup.cmd'
+    $stdoutFile = Join-Path $tempDirectory 'stdout.txt'
+    $stderrFile = Join-Path $tempDirectory 'stderr.txt'
+
+    try {
+        $argumentString = $Arguments -join ' '
+
+        $commands = @(
+            '@echo off'
+            "set > `"$beforeFile`""
+            "call `"$Vcvarsall`" $argumentString"
+            'set "VCVARS_EXIT=%ERRORLEVEL%"'
+            "set > `"$afterFile`""
+            'exit /b %VCVARS_EXIT%'
+        )
+
+        # Write the batch file as UTF-8 without BOM.
+        [System.IO.File]::WriteAllText(
+            $cmdFile,
+            ($commands -join "`r`n") + "`r`n",
+            [System.Text.UTF8Encoding]::new($false)
+        )
+
+        Write-Info "Executing vcvarsall: `"$Vcvarsall`" $argumentString"
+
+        $process = Start-Process `
+            -FilePath $env:ComSpec `
+            -ArgumentList @('/d', '/c', "`"$cmdFile`"") `
+            -Wait `
+            -PassThru `
+            -NoNewWindow `
+            -RedirectStandardOutput $stdoutFile `
+            -RedirectStandardError $stderrFile
+
+        $output = @()
+
+        if (Test-Path $stdoutFile) {
+            $output += Get-Content -LiteralPath $stdoutFile
+        }
+
+        if (Test-Path $stderrFile) {
+            $output += Get-Content -LiteralPath $stderrFile
+        }
+
+        if ($process.ExitCode -ne 0) {
+            throw (
+                "vcvarsall.bat failed with exit code $($process.ExitCode)`n" +
+                ($output -join "`n")
+            )
+        }
+
+        # vcvarsall may print [ERROR...] while still returning exit code 0.
+        $errorMessages = @(
+            $output | Where-Object {
+                $_ -match '^\[ERROR.*\]' -and
+                $_ -notmatch 'Error in script usage\. The correct usage is:$'
+            }
+        )
+
+        if ($errorMessages.Count -gt 0) {
+            throw "Invalid vcvarsall parameters:`n$($errorMessages -join "`n")"
+        }
+
+        if (-not (Test-Path $beforeFile) -or -not (Test-Path $afterFile)) {
+            throw 'Failed to capture environment variables from cmd.exe'
+        }
+
+        $oldLines = @(Get-Content -LiteralPath $beforeFile)
+        $newLines = @(Get-Content -LiteralPath $afterFile)
+
+        return [PSCustomObject]@{
+            OldEnvironment = ConvertFrom-EnvironmentLines $oldLines
+            NewEnvironment = ConvertFrom-EnvironmentLines $newLines
+            Output         = $output
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $tempDirectory `
+            -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Export-GitHubEnvironment {
+    param(
+        [string]$Name,
+        [string]$Value
+    )
+
+    if (-not $env:GITHUB_ENV) {
+        return
+    }
+
+    $delimiter = 'ghadelimiter_' + [guid]::NewGuid().ToString('N')
+
+    while ($Value.Contains($delimiter)) {
+        $delimiter = 'ghadelimiter_' + [guid]::NewGuid().ToString('N')
+    }
+
+    $content = @(
+        "$Name<<$delimiter"
+        $Value
+        $delimiter
+        ''
+    ) -join "`n"
+
+    # Append UTF-8 without BOM. This is compatible with Windows
+    # PowerShell 5.1 and PowerShell 7.
+    [System.IO.File]::AppendAllText(
+        $env:GITHUB_ENV,
+        $content,
+        [System.Text.UTF8Encoding]::new($false)
+    )
 }
 
 function Setup-MsvcDevCmd {
@@ -259,22 +418,26 @@ function Setup-MsvcDevCmd {
         return
     }
 
-    # Add standard vswhere location to PATH.
-    if ($VSWHERE_PATH -and (Test-Path $VSWHERE_PATH)) {
-        $env:PATH = "$env:PATH;$VSWHERE_PATH"
+    # Add standard vswhere location to PATH before resolving vswhere.
+    if ($VSWHERE_PATH -and (Test-Path -LiteralPath $VSWHERE_PATH)) {
+        $pathEntries = $env:PATH -split ';'
+
+        if ($VSWHERE_PATH -notin $pathEntries) {
+            $env:PATH = "$env:PATH;$VSWHERE_PATH"
+        }
     }
 
     # Normalize architecture aliases.
     $archAliases = @{
-        'amd64' = 'x64'
-        'win64' = 'x64'
+        'amd64'  = 'x64'
+        'win64'  = 'x64'
         'x86_64' = 'x64'
         'x86-64' = 'x64'
-        'win32' = 'x86'
+        'win32'  = 'x86'
     }
 
     $normalizedArch = $Arch.ToLowerInvariant()
-    
+
     if ($archAliases.ContainsKey($normalizedArch)) {
         $Arch = $archAliases[$normalizedArch]
     }
@@ -302,61 +465,41 @@ function Setup-MsvcDevCmd {
 
     Write-Info "vcvars command-line: `"$vcvarsall`" $($arguments -join ' ')"
 
-    # Snapshot the current process environment.
-    $oldEnvironment = @{}
-    foreach ($item in Get-ChildItem Env:) {
-        $oldEnvironment[$item.Name] = $item.Value
-    }
-
-    # Run vcvarsall and retrieve the resulting environment.
-    $newEnvironment = Invoke-Vcvarsall `
+    # Run vcvarsall and capture the environment before and after execution.
+    $result = Invoke-Vcvarsall `
         -Vcvarsall $vcvarsall `
         -Arguments $arguments
 
+    $oldEnvironment = $result.OldEnvironment
+    $newEnvironment = $result.NewEnvironment
+
     Write-Host '::group::Environment variables'
 
-    foreach ($line in $newEnvironment) {
-        if ($line -notmatch '^([^=]+)=(.*)$') {
-            continue
+    foreach ($name in $newEnvironment.Keys) {
+        $newValue = $newEnvironment[$name]
+
+        $oldValue = $null
+        $oldExists = $oldEnvironment.ContainsKey($name)
+
+        if ($oldExists) {
+            $oldValue = $oldEnvironment[$name]
         }
 
-        $name = $Matches[1]
-        $newValue = $Matches[2]
-
-        $oldValue = $oldEnvironment[$name]
-
-        if ($newValue -cne $oldValue) {
+        if (-not $oldExists -or $newValue -cne $oldValue) {
             Write-Info "Setting $name"
 
+            # Remove duplicate entries from PATH-like variables.
             if (Test-PathVariable $name) {
                 $newValue = Remove-DuplicatePathEntries $newValue
             }
 
-            # Update current PowerShell process.
+            # Update the current PowerShell process.
             Set-Item -Path "Env:$name" -Value $newValue
 
-            # Persist for subsequent GitHub Actions steps.
-            if ($env:GITHUB_ENV) {
-                # GitHub Actions supports multiline environment values
-                # using its delimiter-based syntax.
-                $delimiter = [guid]::NewGuid().ToString('N')
-
-                while ($newValue.Contains($delimiter)) {
-                    $delimiter = [guid]::NewGuid().ToString('N')
-                }
-
-                Add-Content -Path $env:GITHUB_ENV `
-                    -Value "$name<<$delimiter" `
-                    -Encoding utf8
-
-                Add-Content -Path $env:GITHUB_ENV `
-                    -Value $newValue `
-                    -Encoding utf8
-
-                Add-Content -Path $env:GITHUB_ENV `
-                    -Value $delimiter `
-                    -Encoding utf8
-            }
+            # Persist the variable for subsequent GitHub Actions steps.
+            Export-GitHubEnvironment `
+                -Name $name `
+                -Value $newValue
         }
     }
 
