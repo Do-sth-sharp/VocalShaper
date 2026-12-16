@@ -142,8 +142,8 @@ jobs:
   setup-matrix:
     runs-on: ubuntu-latest
     outputs:
-      prepare-matrix: ${{steps.gen-prepare.outputs.prepare-matrix}}
-      build-matrix: ${{steps.gen-build.outputs.build-matrix}}
+      debug-build-matrix: ${{steps.gen-debug-build.outputs.debug-build-matrix}}
+      release-build-matrix: ${{steps.gen-release-build.outputs.release-build-matrix}}
 
     steps:
       - name: Clean Workspace
@@ -157,11 +157,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate prepare-package matrix
-        id: gen-prepare
+      - name: Generate debug build matrix
+        id: gen-debug-build
         shell: pwsh
         run: |
-          $json = ./scripts/ci/matrix/genPrepareMatrix.ps1 `
+          $json = ./scripts/ci/matrix/genDebugBuildMatrix.ps1 `
             -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
             -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
             -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
@@ -172,13 +172,13 @@ jobs:
             -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
             -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
             -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
-          "prepare-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "debug-build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Generate build matrix
-        id: gen-build
+      - name: Generate release build matrix
+        id: gen-release-build
         shell: pwsh
         run: |
-          $json = ./scripts/ci/matrix/genBuildMatrix.ps1 `
+          $json = ./scripts/ci/matrix/genReleaseBuildMatrix.ps1 `
             -EnableWindowsMSVCX64    '${{env.enable-windows-x64-msvc}}' `
             -EnableWindowsMSVCArm64  '${{env.enable-windows-arm64-msvc}}' `
             -EnableWindowsLLVMX64    '${{env.enable-windows-x64-llvm}}' `
@@ -189,22 +189,23 @@ jobs:
             -EnableLinuxGCCArm64     '${{env.enable-linux-arm64-gcc}}' `
             -EnableLinuxLLVMX64      '${{env.enable-linux-x64-llvm}}' `
             -EnableLinuxLLVMArm64    '${{env.enable-linux-arm64-llvm}}'
-          "build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "release-build-matrix=$json" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-  prepare-package:
-    needs: [setup-matrix]
-    if: needs.setup-matrix.outputs.prepare-matrix != '[]'
+  debug-build:
     runs-on: ${{matrix.os}}
+    needs: [setup-matrix]
+    if: needs.setup-matrix.outputs.debug-build-matrix != '[]'
 
     strategy:
       fail-fast: false
       matrix:
-        include: ${{fromJSON(needs.setup-matrix.outputs.prepare-matrix)}}
+        include: ${{fromJSON(needs.setup-matrix.outputs.debug-build-matrix)}}
 
     permissions:
       id-token: write
       contents: read
       packages: write
+      attestations: write
 
     steps:
     - name: Clean Workspace
@@ -301,17 +302,55 @@ jobs:
           -Token "${{env.PACKAGE_TOKEN}}" `
           -UseSystemNuGet:$useSystemNuGet
 
-    - name: Install Packages (Via CMake Configuration)
+    - name: Configure CMake
       working-directory: ${{github.workspace}}
       shell: pwsh
       run: cmake --preset "${{matrix.cmake-preset}}"
 
+    - name: Build
+      working-directory: ${{github.workspace}}
+      shell: pwsh
+      run: cmake --build --preset "${{matrix.cmake-preset}}" --target all
+
+    - name: Copy Dynamic Librarys
+      working-directory: ${{github.workspace}}
+      shell: pwsh
+      run: ./scripts/ci/build/copyDynLib.ps1 "build/${{matrix.cmake-preset}}/vcpkg_installed/" "${{matrix.lib-path}}" "./build/${{matrix.cmake-preset}}/bin"
+
+    - name: Remove Temporary Files
+      working-directory: ${{github.workspace}}
+      shell: pwsh
+      run: ./scripts/ci/build/removeTempFiles.ps1 -DirectoryPath "./build/${{matrix.cmake-preset}}/bin"
+
+    - name: Find Binary Files
+      id: find-binary
+      working-directory: ${{github.workspace}}
+      shell: pwsh
+      run: |
+        $result = (./scripts/ci/build/findBinary.ps1 -DirectoryPath "./build/${{matrix.cmake-preset}}/bin") | Out-String
+        $outputString = "exec_files=$result"
+        $outputString | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+        Write-Host "Found executable and dynamic library files: $result"
+
+    - name: Generate Artifact Attestation
+      if: env.attestation == 'true' && github.event_name != 'pull_request' 
+      uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: '${{steps.find-binary.outputs.exec_files}}'
+
     - name: Get Short SHA
-      if: ${{!cancelled()}}
       uses: benjlevesque/short-sha@v5.0
       id: short-sha
       with:
         length: ${{env.sha-length}}
+
+    - name: Archive Artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: VocalShaper-${{matrix.cmake-preset}}-${{steps.short-sha.outputs.sha}}
+        path: |
+          build/${{matrix.cmake-preset}}/bin/**
+        compression-level: 9
 
     - name: Archive vcpkg Logs
       if: ${{!cancelled()}}
@@ -323,15 +362,15 @@ jobs:
         retention-days: 7
         compression-level: 9
 
-  build:
+  release-build:
     runs-on: ${{matrix.os}}
-    needs: [setup-matrix, prepare-package]
-    if: needs.setup-matrix.outputs.build-matrix != '[]'
+    needs: [setup-matrix, debug-build]
+    if: needs.setup-matrix.outputs.release-build-matrix != '[]'
 
     strategy:
       fail-fast: false
       matrix:
-        include: ${{fromJSON(needs.setup-matrix.outputs.build-matrix)}}
+        include: ${{fromJSON(needs.setup-matrix.outputs.release-build-matrix)}}
 
     permissions:
       id-token: write
@@ -486,7 +525,7 @@ jobs:
 
   build-docs:
     runs-on: windows-latest
-    needs: [prepare-package]
+    needs: [debug-build]
 
     env:
       cmake-preset: windows-x64-msvc-debug
