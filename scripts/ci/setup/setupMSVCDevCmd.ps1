@@ -98,9 +98,6 @@ function Find-WithVswhere {
     )
 
     try {
-        # Resolve vswhere through PATH, just like the original Node.js
-        # implementation. The standard installer directory is added
-        # to PATH before this function is called.
         $vswhere = Get-Command vswhere.exe `
             -CommandType Application `
             -ErrorAction SilentlyContinue
@@ -417,13 +414,26 @@ function Setup-MsvcDevCmd {
         Write-Info 'This is not a Windows virtual environment, bye!'
         return
     }
-
-    # Add standard vswhere location to PATH before resolving vswhere.
-    if ($VSWHERE_PATH -and (Test-Path -LiteralPath $VSWHERE_PATH)) {
-        $pathEntries = $env:PATH -split ';'
-
-        if ($VSWHERE_PATH -notin $pathEntries) {
-            $env:PATH = "$env:PATH;$VSWHERE_PATH"
+    
+    # Add vswhere locations to PATH before resolving vswhere.
+    $vswherePaths = @(
+        (Join-Path $env:ChocolateyInstall 'bin')
+        $VSWHERE_PATH
+    ) | Where-Object {
+        $_ -and (Test-Path -LiteralPath $_ -PathType Container)
+    }
+    
+    $pathEntries = @(
+        $env:PATH -split ';' |
+            Where-Object { $_ }
+    )
+    
+    foreach ($path in $vswherePaths) {
+        if (-not ($pathEntries | Where-Object {
+            $_.TrimEnd('\') -ieq $path.TrimEnd('\')
+        })) {
+            $env:PATH = "$env:PATH;$path"
+            $pathEntries += $path
         }
     }
 
