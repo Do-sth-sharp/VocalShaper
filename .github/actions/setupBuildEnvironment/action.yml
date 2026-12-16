@@ -12,9 +12,10 @@ inputs:
     required: false
     default: ''
 
-  setup-msvc:
+  target-os:
+    description: Target operating system
     required: false
-    default: 'false'
+    default: ''
 
   vcpkg-force-system-binaries:
     description: Force vcpkg to use system binaries
@@ -36,11 +37,11 @@ runs:
     #   run: ./scripts/ci/setup/installMSVC.ps1 -ToolsetVersion '${{ env.msvc-version }}' -Architecture '${{ inputs.arch }}'
 
     - name: Initialize MSVC Environment
-      if: inputs.compiler == 'MSVC' || inputs.setup-msvc == 'true'
+      if: inputs.compiler == 'MSVC'
       shell: pwsh
       run: |
         ./scripts/ci/setup/setupMSVCDevCmd.ps1 `
-          -Arch ${{ runner.arch }} #`
+          -Arch ${{ inputs.arch }} #`
           #-Toolset '${{ env.msvc-version }}'
 
     # - name: Initialize GCC Compiler

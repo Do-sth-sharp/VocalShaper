@@ -10,6 +10,10 @@ inputs:
     description: Target architecture
     required: true
 
+  target-os:
+    description: Target operating system
+    required: true
+
   cmake-preset:
     description: CMake preset name
     required: true
@@ -36,6 +40,7 @@ runs:
       with:
         compiler: ${{ inputs.compiler }}
         arch: ${{ inputs.arch }}
+        target-os: ${{ inputs.target-os }}
         vcpkg-force-system-binaries: ${{ inputs.vcpkg-force-system-binaries }}
 
     - name: Configure CMake
@@ -92,7 +97,7 @@ runs:
       if: inputs.archive-vcpkg-logs == 'true' && !cancelled()
       uses: actions/upload-artifact@v7
       with:
-        name: vcpkglogs-${{ runner.os }}-${{ runner.arch }}-${{ inputs.compiler }}-${{ steps.short-sha.outputs.sha }}
+        name: vcpkglogs-${{ inputs.target-os }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ steps.short-sha.outputs.sha }}
         path: vcpkg/buildtrees/*/*.log
         retention-days: 7
         compression-level: 9

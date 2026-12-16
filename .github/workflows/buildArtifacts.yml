@@ -231,6 +231,7 @@ jobs:
       with:
         compiler: ${{ matrix.compiler }}
         arch: ${{ matrix.arch }}
+        target-os: ${{ matrix.target-os }}
         cmake-preset: ${{ matrix.cmake-preset }}
         lib-path: ${{ matrix.lib-path }}
         vcpkg-force-system-binaries: ${{ matrix.vcpkg-force-system-binaries }}
@@ -274,6 +275,7 @@ jobs:
       with:
         compiler: ${{ matrix.compiler }}
         arch: ${{ matrix.arch }}
+        target-os: ${{ matrix.target-os }}
         cmake-preset: ${{ matrix.cmake-preset }}
         lib-path: ${{ matrix.lib-path }}
         vcpkg-force-system-binaries: ${{ matrix.vcpkg-force-system-binaries }}
@@ -312,7 +314,9 @@ jobs:
     - name: Setup Build Environment
       uses: ./.github/actions/setupBuildEnvironment
       with:
-        setup-msvc: 'true'
+        compiler: 'MSVC'
+        arch: 'x64'
+        target-os: 'Windows'
 
     - name: Configure CMake
       working-directory: ${{github.workspace}}
