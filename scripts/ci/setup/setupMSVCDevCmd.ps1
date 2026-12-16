@@ -101,7 +101,8 @@ function Find-WithVswhere {
     try {
         $vswhere = Get-Command vswhere.exe `
             -CommandType Application `
-            -ErrorAction SilentlyContinue
+            -ErrorAction SilentlyContinue |
+            Select-Object -First 1
 
         if (-not $vswhere) {
             Write-ActionWarning 'vswhere.exe not found in PATH'
@@ -432,10 +433,7 @@ function Setup-MsvcDevCmd {
         $_ -and (Test-Path -LiteralPath $_ -PathType Container)
     }
     
-    $pathEntries = @(
-        $env:PATH -split ';' |
-            Where-Object { $_ }
-    )
+    $pathEntries = @($env:PATH -split ';')
     
     foreach ($path in $vswherePaths) {
         if (-not ($pathEntries | Where-Object {
