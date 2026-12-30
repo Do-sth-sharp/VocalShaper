@@ -33,7 +33,7 @@ if(DOXYGEN_FOUND)
 		add_custom_target(docs-${language}
 			COMMAND ${DOXYGEN_EXECUTABLE} "${DOXYGEN_CONFIG}"
 			COMMAND ${CMAKE_COMMAND}
-				-DHTML_INDEX=${DOXYGEN_OUTPUT_DIR}/index.html
+				-DOUT_ROOT=${DOXYGEN_OUT_ROOT}
 				-DLANGUAGE=${language}
 				-P "${CMAKE_SOURCE_DIR}/scripts/cmake/AddLanguageSelector.cmake"
 			COMMAND ${CMAKE_COMMAND}
