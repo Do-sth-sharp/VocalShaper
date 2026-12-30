@@ -11,8 +11,14 @@ if(DOXYGEN_FOUND)
 		set(DOT_PATH "")
 	endif()
 
-	function(add_doxygen_language_target language output_language project_brief mainpage)
-		set(DOXYGEN_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/out/${language}")
+	set(DOXYGEN_OUT_ROOT "${CMAKE_CURRENT_BINARY_DIR}/out")
+
+	file(GLOB_RECURSE DOXYGEN_ICON_FILES
+			CONFIGURE_DEPENDS
+			APPEND "${CMAKE_SOURCE_DIR}/docs/icons/*")
+
+	function(add_doxygen_language_with_favicon_target language output_language project_brief mainpage)
+		set(DOXYGEN_OUTPUT_DIR "${DOXYGEN_OUT_ROOT}/${language}")
 		set(DOXYGEN_OUTPUT_LANGUAGE "${output_language}")
 		set(DOXYGEN_PROJECT_BRIEF "${project_brief}")
 		set(DOXYGEN_MAINPAGE "${mainpage}")
@@ -30,27 +36,34 @@ if(DOXYGEN_FOUND)
 				-DHTML_INDEX=${DOXYGEN_OUTPUT_DIR}/index.html
 				-DLANGUAGE=${language}
 				-P "${CMAKE_SOURCE_DIR}/scripts/cmake/AddLanguageSelector.cmake"
+			COMMAND ${CMAKE_COMMAND}
+				-DHTML_ROOT=${DOXYGEN_OUTPUT_DIR}
+				-DFAVICON_FILES=${DOXYGEN_ICON_FILES}
+				-P "${CMAKE_SOURCE_DIR}/scripts/cmake/AddFavicon.cmake"
 			WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 			COMMENT "Generating ${output_language} documentation with Doxygen"
 			VERBATIM)
 	endfunction()
 
-	file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/out")
+	file(MAKE_DIRECTORY "${DOXYGEN_OUT_ROOT}")
 	configure_file(
 		"${CMAKE_SOURCE_DIR}/docs/LanguageIndex.html.in"
-		"${CMAKE_CURRENT_BINARY_DIR}/out/index.html"
+		"${DOXYGEN_OUT_ROOT}/index.html"
 		COPYONLY)
 
-	add_doxygen_language_target(
+	include ("${CMAKE_SOURCE_DIR}/scripts/cmake/CopyFiles.cmake")
+	copy_files_target(docs-favicon "${CMAKE_SOURCE_DIR}/docs/icons" "${DOXYGEN_OUT_ROOT}" "Copying documentation favicon resources" "*")
+
+	add_doxygen_language_with_favicon_target(
 		en English
 		"VocalShaper Digital Audio Workstation"
 		"${CMAKE_SOURCE_DIR}/docs/dox/mainpage.dox")
-	add_doxygen_language_target(
+	add_doxygen_language_with_favicon_target(
 		zh Chinese
 		"VocalShaper 数字音频工作站"
 		"${CMAKE_SOURCE_DIR}/docs/dox/mainpage.zh.dox")
 
-	add_custom_target(docs DEPENDS docs-en docs-zh)
+	add_custom_target(docs DEPENDS docs-en docs-zh docs-favicon)
 else()
 	message(STATUS "Doxygen not available, 'docs' target will not be created")
 endif()
