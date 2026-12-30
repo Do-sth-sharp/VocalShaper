@@ -33,12 +33,13 @@ if(DOXYGEN_FOUND)
 		add_custom_target(docs-${language}
 			COMMAND ${DOXYGEN_EXECUTABLE} "${DOXYGEN_CONFIG}"
 			COMMAND ${CMAKE_COMMAND}
-				-DOUT_ROOT=${DOXYGEN_OUT_ROOT}
-				-DLANGUAGE=${language}
+				"-DOUT_ROOT=${DOXYGEN_OUT_ROOT}"
+				"-DLANGUAGE=${language}"
 				-P "${CMAKE_SOURCE_DIR}/scripts/cmake/AddLanguageSelector.cmake"
 			COMMAND ${CMAKE_COMMAND}
-				-DHTML_ROOT=${DOXYGEN_OUTPUT_DIR}
-				-DFAVICON_FILES=${DOXYGEN_ICON_FILES}
+				"-DHTML_ROOT=${DOXYGEN_OUTPUT_DIR}"
+				"-DFAVICON_ROOT=${DOXYGEN_OUT_ROOT}"
+				"-DFAVICON_FILES=${DOXYGEN_ICON_FILES}"
 				-P "${CMAKE_SOURCE_DIR}/scripts/cmake/AddFavicon.cmake"
 			WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 			COMMENT "Generating ${output_language} documentation with Doxygen"

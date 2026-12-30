@@ -1,6 +1,9 @@
-
 if(NOT DEFINED HTML_ROOT OR NOT IS_DIRECTORY "${HTML_ROOT}")
 	message(FATAL_ERROR "HTML_ROOT does not exist: ${HTML_ROOT}")
+endif()
+
+if(NOT DEFINED FAVICON_ROOT OR NOT IS_DIRECTORY "${FAVICON_ROOT}")
+	message(FATAL_ERROR "FAVICON_ROOT does not exist: ${FAVICON_ROOT}")
 endif()
 
 if(NOT DEFINED FAVICON_FILES)
@@ -17,12 +20,16 @@ foreach(HTML_FILE IN LISTS HTML_FILES)
 
 	# Calculate relative path to favicon files
 	get_filename_component(HTML_DIR "${HTML_FILE}" DIRECTORY)
-	file(RELATIVE_PATH FAVICON_PREFIX "${HTML_DIR}" "${HTML_ROOT}")
+	file(RELATIVE_PATH FAVICON_PREFIX "${HTML_DIR}" "${FAVICON_ROOT}")
 
-	if(FAVICON_PREFIX STREQUAL ".")
-		set(FAVICON_PREFIX "")
-	else()
-		string(APPEND FAVICON_PREFIX "/")
+	file(TO_CMAKE_PATH "${FAVICON_PREFIX}" FAVICON_PREFIX)
+
+	if(NOT FAVICON_PREFIX STREQUAL "")
+		if(FAVICON_PREFIX STREQUAL ".")
+			set(FAVICON_PREFIX "")
+		else()
+			string(APPEND FAVICON_PREFIX "/")
+		endif()
 	endif()
 
 	# Generate favicon links
@@ -49,6 +56,10 @@ foreach(HTML_FILE IN LISTS HTML_FILES)
 		endif()
 	endforeach()
 
+	if(FAVICON_LINKS STREQUAL "")
+		message(FATAL_ERROR "No supported favicon files found")
+	endif()
+
 	# Inject favicon links into <head>
 	string(FIND "${HTML_CONTENT}" "</head>" HEAD_POSITION)
 
@@ -57,11 +68,24 @@ foreach(HTML_FILE IN LISTS HTML_FILES)
 		continue()
 	endif()
 
-	# Avoid duplicate injection
-	if(HTML_CONTENT MATCHES "<link[^>]+rel=\"icon\"")
-		continue()
-	endif()
+	# Remove existing favicon declarations
+	string(REGEX REPLACE
+		"<link[^>]*rel=\"icon\"[^>]*>[ \t\r\n]*"
+		""
+		HTML_CONTENT
+		"${HTML_CONTENT}")
+	string(REGEX REPLACE
+		"<link[^>]*rel=\"apple-touch-icon\"[^>]*>[ \t\r\n]*"
+		""
+		HTML_CONTENT
+		"${HTML_CONTENT}")
+	string(REGEX REPLACE
+		"<link[^>]*rel=\"manifest\"[^>]*>[ \t\r\n]*"
+		""
+		HTML_CONTENT
+		"${HTML_CONTENT}")
 
+	# Inject favicon links
 	string(REPLACE
 		"</head>"
 		"${FAVICON_LINKS}</head>"
