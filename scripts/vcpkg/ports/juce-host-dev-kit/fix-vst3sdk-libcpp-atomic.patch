@@ -1,0 +1,27 @@
+diff --git a/base/funknown.cpp b/base/funknown.cpp
+index a9bdeca..c842b2a 100644
+--- a/base/funknown.cpp
++++ b/base/funknown.cpp
+@@ -55,6 +55,10 @@
+ #include <stdlib.h>
+ #endif
+ 
++#if defined(_LIBCPP_VERSION)
++#include <atomic>
++#endif
++
+ #if defined (SMTG_USE_STDATOMIC_H) && SMTG_USE_STDATOMIC_H 
+ #include <stdatomic.h>
+ #endif
+@@ -88,7 +92,11 @@ namespace FUnknownPrivate {
+ int32 PLUGIN_API atomicAdd (int32& var, int32 d)
+ {
+ #if SMTG_USE_STDATOMIC_H
++#if defined(_LIBCPP_VERSION)
++	return std::atomic_fetch_add (reinterpret_cast<std::atomic_int_least32_t*> (&var), d) + d;
++#else
+ 	return atomic_fetch_add (reinterpret_cast<atomic_int_least32_t*> (&var), d) + d;
++#endif
+ #else
+ #if SMTG_OS_WINDOWS
+ #ifdef __MINGW32__

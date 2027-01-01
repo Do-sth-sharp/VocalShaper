@@ -31,6 +31,14 @@ vcpkg_execute_required_process (
 	LOGNAME submodule-update
 )
 
+vcpkg_execute_required_process(
+    COMMAND
+        git apply
+        "${CMAKE_CURRENT_LIST_DIR}/fix-vst3sdk-libcpp-atomic.patch"
+    WORKING_DIRECTORY "${SOURCE_PATH}/vst3sdk/pluginterfaces"
+    LOGNAME "vst3sdk-patch"
+)
+
 vcpkg_cmake_configure (
 	SOURCE_PATH "${SOURCE_PATH}"
 )
